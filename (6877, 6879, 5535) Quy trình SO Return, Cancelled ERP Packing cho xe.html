@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quy trình SO Return, Cancelled ERP Packing cho xe</title>
+  <style>
+    :root {
+      --ink: #000000;
+      --muted: #333333;
+      --brand: #1f4e79;
+      --brand-soft: #e8eff7;
+      --line: #c9d1db;
+      --head-bg: #1f4e79;
+      --zebra: #f6f8fb;
+      --note-bg: #eef6ff;
+      --note-bar: #2f80ed;
+      --warn-bg: #fff6e5;
+      --warn-bar: #f2994a;
+      --ok-bg: #edf8f1;
+      --ok-bar: #27ae60;
+      --bad-bg: #fdeeee;
+      --bad-bar: #eb5757;
+      --code-bg: #f3f4f6;
+      --desk: #e5e7eb;
+      --paper: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--desk); }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--desk);
+    }
+
+    .page {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 22mm 20mm;
+      background: var(--paper);
+      box-shadow: 0 2px 14px rgba(0, 0, 0, .18);
+    }
+
+    .doc-eyebrow { margin: 0; font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    h1.doc-title { margin: 4pt 0 6pt; font-size: 22pt; line-height: 1.2; color: var(--brand); }
+    .doc-sub { margin: 0 0 14pt; font-size: 12pt; color: var(--muted); }
+
+    table.meta { width: 100%; border-collapse: collapse; margin: 0 0 6pt; font-size: 10.5pt; }
+    table.meta th, table.meta td { padding: 5pt 8pt; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.meta th { width: 28%; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+
+    nav.toc { margin: 18pt 0 4pt; padding: 12pt 16pt; background: var(--brand-soft); border-left: 4px solid var(--brand); }
+    nav.toc h2 { margin: 0 0 6pt; padding: 0; border: 0; font-size: 12pt; color: var(--brand); }
+    nav.toc ol { margin: 0; padding-left: 18pt; }
+    nav.toc ol ol { margin-top: 1pt; font-size: 10.5pt; }
+    nav.toc a { color: var(--ink); text-decoration: none; }
+    nav.toc a:hover { text-decoration: underline; }
+
+    h2 { margin: 26pt 0 8pt; padding-bottom: 3pt; font-size: 16pt; color: var(--brand); border-bottom: 2px solid var(--brand); }
+    h3 { margin: 18pt 0 6pt; font-size: 13pt; color: var(--brand); }
+    p { margin: 0 0 7pt; }
+    ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+    li { margin: 2pt 0; }
+    a { color: #1a5fb4; }
+
+    code { padding: 0 3pt; font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--code-bg); border-radius: 2px; }
+
+    table.grid { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 10pt; }
+    table.grid th, table.grid td { padding: 4pt 6pt; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.grid thead th { background: var(--head-bg); color: #fff; font-weight: 600; }
+    table.grid tbody tr:nth-child(even) td { background: var(--zebra); }
+
+    .box { margin: 8pt 0 12pt; padding: 8pt 12pt; border-left: 4px solid; }
+    .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+    .note { background: var(--note-bg); border-color: var(--note-bar); }
+    .warn { background: var(--warn-bg); border-color: var(--warn-bar); }
+    .bad { background: var(--bad-bg); border-color: var(--bad-bar); }
+
+    .tc-block { border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+    .tc-block p { margin: 4px 0; }
+    .steps { margin: 2pt 0 8pt; }
+    .step { display: flex; align-items: baseline; gap: 8pt; margin: 3pt 0; }
+    .step .bno { flex: none; min-width: 28pt; padding: 0 4pt; text-align: center; border-radius: 3px; background: var(--brand); color: #fff; font-weight: 700; font-size: 0.92em; }
+    .step .btxt { flex: 1; min-width: 0; }
+
+    .summary { margin: 14pt 0 6pt; padding: 10pt 16pt; background: var(--ok-bg); border-left: 4px solid var(--ok-bar); }
+    .summary h2 { margin: 0 0 6pt; padding: 0; border: 0; font-size: 13pt; color: #1e7a45; }
+    .summary p:last-child, .summary ol:last-child { margin-bottom: 0; }
+    .summary pre { margin: 4pt 0 8pt; padding: 6pt 10pt; background: var(--paper); border: 1px solid var(--line); font-family: Consolas, "Courier New", monospace; font-size: var(--doc-fs-pre, 10pt); white-space: pre-wrap; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4pt; margin: 4pt 0 10pt; }
+    .flow span.st { padding: 2pt 8pt; border: 1px solid var(--line); border-radius: 3px; background: var(--zebra); white-space: nowrap; }
+    .flow span.st.new { background: var(--ok-bg); border-color: var(--ok-bar); }
+    .flow span.arr { color: var(--muted); }
+    .flow span.arr-l { display: inline-flex; flex-direction: column; align-items: center; color: var(--muted); padding: 0 2pt; }
+    .flow span.arr-l small { font-size: 9pt; color: var(--brand); white-space: nowrap; line-height: 1.1; }
+    .flow span.arr-l i { font-style: normal; display: block; min-width: 100%; text-align: center; line-height: 1; border-top: 1px solid var(--muted); position: relative; height: 0; margin: 4pt 0 3pt; }
+    .flow span.arr-l i::after { content: ""; position: absolute; right: -1px; top: -4px; border: 3.5px solid transparent; border-left: 6px solid var(--muted); border-right: 0; }
+
+    ul.plus { list-style: none; margin: 2pt 0 6pt; padding-left: 14pt; }
+    ul.plus > li { position: relative; margin: 2pt 0; }
+    ul.plus > li::before { content: "+"; position: absolute; left: -12pt; font-weight: 700; color: var(--brand); }
+    td ul.plus { margin: 0; padding-left: 12pt; }
+    td ul.plus > li::before { left: -11pt; }
+
+    .tag { display: inline-block; padding: 0 5pt; font-size: 8.5pt; font-weight: 600; border-radius: 2px; color: #fff; white-space: nowrap; }
+    .t-new { background: #27ae60; }
+    .t-pass { background: #1e7a45; }
+    .t-warn { background: #b45309; }
+    .t-fail { background: #b91c1c; }
+    .ev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8pt; margin: 8pt 0 4pt; }
+    .ev-fig { margin: 0; border: 1px solid var(--line); border-radius: 4px; padding: 4pt; background: #fafafa; }
+    .ev-fig img { width: 100%; height: auto; display: block; border-radius: 2px; }
+    .ev-fig figcaption { margin-top: 4pt; font-size: 8.5pt; color: var(--muted); line-height: 1.3; }
+    .t-has { background: #6b7280; }
+    .t-edit { background: #b45309; }
+
+    @media (max-width: 600px) {
+      .page { padding: 18px 14px; }
+      table.grid { display: block; overflow-x: auto; }
+    }
+
+    @media print {
+      html, body { background: #fff; padding: 0; }
+      .page { box-shadow: none; padding: 0; width: auto; }
+      .page-break { page-break-before: always; }
+    }
+  
+    .diagram { width: min(1140px, 100%); margin: 8pt auto 14pt; }
+    table.grid code { overflow-wrap: anywhere; }
+    .page .tag { font-size: 11pt; }
+    h4.erp-flow { margin: 16pt 0 2pt; font-size: 11.5pt; color: #1F4E79; }
+    p.erp-tc { margin: 0 0 4pt; color: #4B5563; font-size: 10pt; }
+  </style>
+  <link rel="stylesheet" href="doc-common.css?v=1">
+<style id="swimlane-styles">
+  /* ===== Sơ đồ Swimlane nằm ngang (HTML/CSS thuần – dễ custom, không dùng SVG) ===== */
+  :root {
+    --sw-actor-w: 275px;        /* Độ rộng cột 1: Vai trò / Actor */
+    --sw-step-w: 315px;         /* Độ rộng mỗi cột bước  */
+    --sw-fs-base: 15.5px;       /* Cỡ chữ nội dung thẻ */
+    --sw-fs-code: 13.5px;       /* Cỡ chữ mã Object.Field */
+    --sw-border: #cbd5e1;
+
+    --sw-staff: #1f4e79;  --sw-staff-bg: #f0f7ff;
+    --sw-mgr:   #6d28d9;  --sw-mgr-bg:   #f7f3ff;
+    --sw-posm:  #b45309;  --sw-posm-bg:  #fffbeb;
+    --sw-part:  #c2410c;  --sw-part-bg:  #fff7ed;
+    --sw-wh:    #15803d;  --sw-wh-bg:    #f0fdf4;
+    --sw-dms:   #0f766e;  --sw-dms-bg:   #f0fdfa;
+    --sw-erp:   #334155;  --sw-erp-bg:   #f8fafc;
+  }
+
+  .page .sw-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 6pt 0 8pt;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--sw-border);
+    border-radius: 6px;
+    font-size: 14.5px;
+    color: #475569;
+  }
+  .page .sw-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .page .sw-swatch { width: 15px; height: 15px; border-radius: 3px; display: inline-block; border: 1.5px solid transparent; }
+  .page .sw-swatch.main   { background: #eff6ff; border-color: var(--sw-staff); }
+  .page .sw-swatch.auto   { background: #f0fdfa; border-color: var(--sw-dms); }
+  .page .sw-swatch.decide { background: #fffbeb; border-color: #d97706; border-style: dashed; }
+  .page .sw-swatch.reject { background: #fef2f2; border-color: #dc2626; }
+  .page .sw-swatch.cancel { background: #f1f5f9; border-color: #64748b; border-style: dashed; }
+  .page .sw-swatch.erp    { background: #f1f5f9; border-color: var(--sw-erp); }
+
+  .page .sw-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0 0 14pt;
+    background: #ffffff;
+    border: 1px solid var(--sw-border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .07);
+    cursor: grab;
+  }
+  .page .sw-wrap.is-dragging,
+  .page .sw-wrap.is-dragging * {
+    cursor: grabbing !important;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .page table.sw-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    width: calc(var(--sw-actor-w) + var(--sw-step-w) * var(--sw-cols, 9));
+    margin: 0;
+    font-size: var(--sw-fs-base);
+    line-height: 1.45;
+  }
+  .page table.sw-table th,
+  .page table.sw-table td {
+    border-right: 1px solid var(--sw-border);
+    border-bottom: 1px solid var(--sw-border);
+    vertical-align: top;
+    padding: 14px 22px;
+    font-size: var(--sw-fs-base);
+  }
+  .page table.sw-table tr:last-child th,
+  .page table.sw-table tr:last-child td { border-bottom: 0; }
+  .page table.sw-table th:last-child,
+  .page table.sw-table td:last-child { border-right: 0; }
+
+  .page table.sw-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px 12px;
+  }
+  .page table.sw-table thead th.sw-corner {
+    position: sticky;
+    left: 0;
+    z-index: 7;
+    width: var(--sw-actor-w);
+    background: #0f172a;
+    vertical-align: middle;
+  }
+  .page .sw-corner-title { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .page .sw-corner-sub   { font-size: 13.5px; color: #cbd5e1; margin-top: 2px; font-weight: 400; }
+
+  .page table.sw-table thead th.sw-step-head { width: var(--sw-step-w); }
+  .page .sw-step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+  .page .sw-step-num { display: inline-block; background: #38bdf8; color: #0f172a; font-weight: 800; font-size: 13px; padding: 2px 10px; border-radius: 999px; letter-spacing: .03em; }
+  .page .sw-step-arr { color: #94a3b8; font-weight: 700; font-size: 16px; }
+  .page .sw-step-ttl { font-size: 15.5px; font-weight: 700; color: #ffffff; line-height: 1.3; }
+
+  .page table.sw-table tbody th.sw-actor {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    width: var(--sw-actor-w);
+    text-align: left;
+    background: #ffffff;
+    border-right: 2px solid var(--sw-border);
+    padding: 12px 12px 12px 14px;
+  }
+  .page .sw-actor-tag { display: inline-block; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #ffffff; padding: 2px 9px; border-radius: 4px; margin-bottom: 6px; }
+  .page .sw-actor-grp { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 8px; line-height: 1.3; }
+  .page ul.sw-actor-list { list-style: none; margin: 0; padding: 0; }
+  .page ul.sw-actor-list li {
+    margin: 0 0 6px;
+    padding: 5px 8px;
+    background: rgba(255, 255, 255, .88);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 5px;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .page ul.sw-actor-list li:last-child { margin-bottom: 0; }
+  .page .sw-actor-name { font-weight: 700; color: #0f172a; display: block; }
+  .page .sw-actor-role { color: #475569; font-size: 13px; font-weight: 500; }
+  .page .sw-actor-note { margin-top: 7px; font-size: 13.5px; color: #475569; font-style: italic; line-height: 1.38; }
+
+  .page tr.sw-lane-staff th.sw-actor { background: var(--sw-staff-bg); border-left: 5px solid var(--sw-staff); }
+  .page tr.sw-lane-staff .sw-actor-tag { background: var(--sw-staff); }
+  .page tr.sw-lane-staff td { background: #fafcff; }
+
+  .page tr.sw-lane-mgr th.sw-actor { background: var(--sw-mgr-bg); border-left: 5px solid var(--sw-mgr); }
+  .page tr.sw-lane-mgr .sw-actor-tag { background: var(--sw-mgr); }
+  .page tr.sw-lane-mgr td { background: #fcfaff; }
+
+  .page tr.sw-lane-posm th.sw-actor { background: var(--sw-posm-bg); border-left: 5px solid var(--sw-posm); }
+  .page tr.sw-lane-posm .sw-actor-tag { background: var(--sw-posm); }
+  .page tr.sw-lane-posm td { background: #fffdf7; }
+
+  .page tr.sw-lane-part th.sw-actor { background: var(--sw-part-bg); border-left: 5px solid var(--sw-part); }
+  .page tr.sw-lane-part .sw-actor-tag { background: var(--sw-part); }
+  .page tr.sw-lane-part td { background: #fffaf5; }
+
+  .page tr.sw-lane-wh th.sw-actor { background: var(--sw-wh-bg); border-left: 5px solid var(--sw-wh); }
+  .page tr.sw-lane-wh .sw-actor-tag { background: var(--sw-wh); }
+  .page tr.sw-lane-wh td { background: #f9fefb; }
+
+  .page tr.sw-lane-dms th.sw-actor { background: var(--sw-dms-bg); border-left: 5px solid var(--sw-dms); }
+  .page tr.sw-lane-dms .sw-actor-tag { background: var(--sw-dms); }
+  .page tr.sw-lane-dms td { background: #f7fefe; }
+
+  .page tr.sw-lane-erp th.sw-actor { background: var(--sw-erp-bg); border-left: 5px solid var(--sw-erp); }
+  .page tr.sw-lane-erp .sw-actor-tag { background: var(--sw-erp); }
+  .page tr.sw-lane-erp td { background: #f8fafc; }
+
+  .page .sw-stack { display: flex; flex-direction: column; gap: 34px; }
+  .page .sw-card {
+    position: relative;
+    z-index: 3;
+    background: #ffffff;
+    border: 1.5px solid var(--sw-staff);
+    border-top-width: 4px;
+    border-radius: 8px;
+    padding: 8px 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  }
+  .page .sw-card.auto   { border-color: var(--sw-dms); }
+  .page .sw-card.mgr    { border-color: var(--sw-mgr); }
+  .page .sw-card.posm   { border-color: var(--sw-posm); }
+  .page .sw-card.part   { border-color: var(--sw-part); }
+  .page .sw-card.wh     { border-color: var(--sw-wh); }
+  .page .sw-card.erp    { border-color: var(--sw-erp); }
+  .page .sw-card.decide { border-color: #d97706; border-style: dashed; border-top-style: solid; background: #fffbeb; }
+  .page .sw-card.reject { border-color: #dc2626; background: #fef2f2; }
+  .page .sw-card.cancel { border-color: #64748b; border-style: dashed; border-top-style: solid; background: #f1f5f9; }
+  .page .sw-card.end    { border-color: #16a34a; background: #f0fdf4; }
+
+  .page .sw-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  .page .sw-badge { display: inline-block; font-size: 12.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; color: #ffffff; background: var(--sw-staff); white-space: nowrap; }
+  .page .sw-card.mgr .sw-badge    { background: var(--sw-mgr); }
+  .page .sw-card.posm .sw-badge   { background: var(--sw-posm); }
+  .page .sw-card.part .sw-badge   { background: var(--sw-part); }
+  .page .sw-card.wh .sw-badge     { background: var(--sw-wh); }
+  .page .sw-card.auto .sw-badge   { background: var(--sw-dms); }
+  .page .sw-card.erp .sw-badge    { background: var(--sw-erp); }
+  .page .sw-card.decide .sw-badge { background: #d97706; }
+  .page .sw-card.reject .sw-badge { background: #dc2626; }
+  .page .sw-card.cancel .sw-badge { background: #64748b; }
+  .page .sw-card.end .sw-badge    { background: #16a34a; }
+
+  .page .sw-card-ttl { font-size: 15.5px; font-weight: 700; color: #0f172a; margin: 0 0 6px; line-height: 1.32; }
+  .page .sw-card ul { margin: 0; padding-left: 18px; }
+  .page .sw-card li { margin: 3px 0; font-size: 14.5px; color: #1e293b; line-height: 1.45; }
+  .page .sw-card p  { margin: 0 0 5px; font-size: 14.5px; color: #1e293b; line-height: 1.45; }
+  .page .sw-card p:last-child { margin-bottom: 0; }
+  .page .sw-wrap code { font-size: var(--sw-fs-code); background: rgba(15, 23, 42, .06); padding: 0 4px; }
+
+  .page .sw-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(15, 23, 42, .15); }
+  .page .sw-pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 4px; line-height: 1.3; }
+  .page .sw-pill.next { background: #dbeafe; color: #1e40af; }
+  .page .sw-pill.ok   { background: #dcfce7; color: #166534; }
+  .page .sw-pill.back { background: #fef3c7; color: #92400e; }
+  .page .sw-pill.stop { background: #fee2e2; color: #991b1b; }
+
+  /* ===== Nút mở bản ghi mẫu trên Partial ===== */
+  .page .sw-demo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .page a.sw-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; line-height: 1.3; padding: 4px 10px; border: 1px solid #0176d3; border-radius: 4px; background: #ffffff; color: #0176d3; text-decoration: none; cursor: pointer; -webkit-user-drag: none; }
+  .page a.sw-btn::after { content: "↗"; font-size: 12px; }
+  .page a.sw-btn:hover { background: #0176d3; color: #ffffff; }
+  .page a.sw-btn:focus-visible { outline: 2px solid #0176d3; outline-offset: 2px; }
+  .page .sw-btn-none { font-size: 13px; color: #475569; font-style: italic; line-height: 1.3; }
+
+  /* ===== Line nối HTML/CSS thuần giữa các bước (không dùng SVG) ===== */
+  .page .sw-stage { position: relative; display: inline-block; vertical-align: top; }
+  .page .sw-edges { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .page .sw-seg { position: absolute; box-sizing: border-box; }
+  .page .sw-h   { height: 0; border-top: 2.5px solid var(--ec, #1f4e79); }
+  .page .sw-v   { width: 0;  border-left: 2.5px solid var(--ec, #1f4e79); }
+  .page .sw-dashed.sw-h { border-top-style: dashed; }
+  .page .sw-dashed.sw-v { border-left-style: dashed; }
+  .page .sw-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--ec, #1f4e79); transform: translate(-3.5px, -3.5px); }
+  .page .sw-arr { position: absolute; width: 0; height: 0; border-style: solid; z-index: 4; }
+  .page .sw-arr-right { border-width: 5.5px 0 5.5px 9px; border-color: transparent transparent transparent var(--ec, #1f4e79); transform: translate(-9px, -4.5px); }
+  .page .sw-arr-left  { border-width: 5.5px 9px 5.5px 0; border-color: transparent var(--ec, #1f4e79) transparent transparent; transform: translate(0, -4.5px); }
+  .page .sw-arr-down  { border-width: 9px 5.5px 0 5.5px; border-color: var(--ec, #1f4e79) transparent transparent transparent; transform: translate(-4.5px, -9px); }
+  .page .sw-arr-up    { border-width: 0 5.5px 9px 5.5px; border-color: transparent transparent var(--ec, #1f4e79) transparent; transform: translate(-4.5px, 0); }
+
+  .page .sw-ec-main   { --ec: #1f4e79; }
+  .page .sw-ec-ok     { --ec: #16a34a; }
+  .page .sw-ec-posm   { --ec: #b45309; }
+  .page .sw-ec-part   { --ec: #c2410c; }
+  .page .sw-ec-dms    { --ec: #0f766e; }
+  .page .sw-ec-erp    { --ec: #334155; }
+  .page .sw-ec-check  { --ec: #d97706; }
+  .page .sw-ec-reject { --ec: #dc2626; }
+  .page .sw-ec-cancel { --ec: #64748b; }
+
+  @media print {
+    .page .sw-wrap { overflow: visible; box-shadow: none; }
+    .page table.sw-table thead th,
+    .page table.sw-table tbody th.sw-actor { position: static; }
+  }
+  .page .sw-wrap code { overflow-wrap: anywhere; }
+</style>
+</head>
+
+<body>
+  <div class="page">
+    <p class="doc-eyebrow">DIS · Tích hợp ERP D365FO</p>
+    <h1 class="doc-title">Quy trình SO Return, Cancelled ERP Packing cho xe</h1>
+    <p class="doc-sub">Khi ERP gửi đơn trả xe về DMS và khi ERP hủy packing của xe: DMS tự làm gì</p>
+
+    <table class="meta">
+      <tr><th>Ticket</th><td><a href="https://isuzu-it.visualstudio.com/DMS%20%E2%80%93%20OMN1%20-%20IVC/_workitems/edit/6877" target="_blank" rel="noopener">6877</a><br><a href="https://isuzu-it.visualstudio.com/DMS%20%E2%80%93%20OMN1%20-%20IVC/_workitems/edit/6879" target="_blank" rel="noopener">6879</a> – API Đơn hàng return SO xe<br><a href="https://isuzu-it.visualstudio.com/DMS%20%E2%80%93%20OMN1%20-%20IVC/_workitems/edit/5535" target="_blank" rel="noopener">5535</a></td></tr>
+      <tr><th>Ngày chỉnh sửa</th><td>28/12/2026</td></tr>
+    </table>
+
+    <nav class="toc">
+      <h2>Mục lục</h2>
+      <ol>
+        <li><a href="#s1">Luồng xử lý</a>
+          <ol>
+            <li><a href="#s11">Swimlane: từ đặt xe đến khi ERP gửi SO Return</a></li>
+            <li><a href="#s12">Swimlane: SO Return khi DLR đã nhập kho</a></li>
+            <li><a href="#s13">Swimlane: SO Return khi DLR chưa nhập kho</a></li>
+            <li><a href="#s14">Đồng bộ DMS ⇄ ERP</a></li>
+            <li><a href="#s15">Khi nào DO Return có phiếu GI</a></li>
+          </ol>
+        </li>
+        <li><a href="#s2">Mỗi ô lấy dữ liệu từ đâu</a>
+          <ol>
+            <li><a href="#s21">SO Return</a></li>
+            <li><a href="#s22">SO bán bù (popup Create Sale Order)</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+
+    <h2 id="s1">1. Luồng xử lý</h2>
+    <h3 id="s11">1.1 Sơ đồ Swimlane – từ đặt xe đến khi ERP gửi SO Return (Bước 1 đến 9, code trên Partial)</h3>
+    <div class="sw-wrap">
+      <div class="sw-stage">
+      <table class="sw-table" style="--sw-cols:9" aria-label="Sơ đồ Swimlane từ đặt xe đến SO Return">
+        <thead>
+          <tr>
+            <th class="sw-corner"><div class="sw-corner-title">Vai trò / Actor</div><div class="sw-corner-sub">Họ và tên (Role)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 1</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đại lý đặt xe (PO)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 2</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">IVC duyệt PO</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 3</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Activate Contract, sinh SO gốc</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 4</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Mở SO gốc, gửi ERP</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 5</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing, sinh DO</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 6</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO bán xe</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 7</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Xuất kho xe (Goods Issue)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 8</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đại lý nhận xe (Goods Receipt)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 9</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP gửi SO Return</div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="sw-lane-staff" data-lane="staff">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Actor 1</span><div class="sw-actor-grp">Đại lý (đặt xe, nhận xe)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">DLR Sales admin</span><span class="sw-actor-role">(DLR_Tây Bắc Sài Gòn_Sales admin)</span></li><li><span class="sw-actor-name">DLR Sales manager</span><span class="sw-actor-role">(DLR_Tây Bắc Sài Gòn_Sales manager)</span></li></ul></th>
+            <td><div class="sw-stack">
+              <div class="sw-card" data-node="b1">
+                <div class="sw-card-head"><span class="sw-badge">B1</span></div>
+                <div class="sw-card-ttl">Tạo PO và gửi duyệt</div>
+                <ul>
+                  <li>User DLR Sales admin tạo <code>Purchase_Order__c</code>, thêm xe bằng Button <b>"Thêm Sản Phẩm"</b>.</li>
+                  <li>Bấm Button <b>"Submit for Approval"</b>.</li>
+                  <li><code>Purchase_Order__c.<wbr>Status__c</code> = DLR In Review</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ Quản lý đại lý duyệt</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XWC000006HIjR2AW/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0001098 trên Partial">PO PSPO0001098</a></div>
+              </div>
+              <div class="sw-card" data-node="b1-dlr">
+                <div class="sw-card-head"><span class="sw-badge">B1.1</span></div>
+                <div class="sw-card-ttl">Quản lý đại lý duyệt PO</div>
+                <ul>
+                  <li>User DLR Sales manager duyệt: <code>Purchase_Order__c.<wbr>Status__c</code> = IVC In Review</li>
+                  <li>Từ chối: <code>Purchase_Order__c.<wbr>Status__c</code> = Rejected</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 2</span><span class="sw-pill back">↩ Từ chối: sửa lại B1</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XWC000006HIjR2AW/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0001098 trên Partial">PO PSPO0001098</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card reject" data-node="b2-reject">
+                <div class="sw-card-head"><span class="sw-badge">B2.1 – Bị từ chối</span></div>
+                <div class="sw-card-ttl">PO bị IVC từ chối</div>
+                <ul>
+                  <li><code>Purchase_Order__c.<wbr>Status__c</code> = Rejected</li>
+                  <li>Sửa PO rồi gửi duyệt lại.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill back">↩ Quay lại Bước 1</span></div>
+                <div class="sw-demo"><span class="sw-btn-none">Partial: chưa có bản ghi mẫu</span></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card" data-node="b8">
+                <div class="sw-card-head"><span class="sw-badge">B8</span></div>
+                <div class="sw-card-ttl">Kiểm tra xe và Complete phiếu GR</div>
+                <ul>
+                  <li>User đại lý mở phiếu GR, đổi <code>Inventory_Transaction__c.<wbr>Status__c</code> = Completed</li>
+                  <li>Điều kiện:<br>+ <code>Inventory_Transaction__c.<wbr>VRI_Number__c.<wbr>Status</code> = Completed<br>+ <code>Inventory_Transaction__c.<wbr>VRI_Number__c.<wbr>VRI_Result__c</code> = Pass</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS đóng DO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784f7YAA/view" target="_blank" rel="noopener" draggable="false" title="Mở GR-20260805-00001 trên Partial">GR-20260805-00001</a></div>
+              </div>
+            </div></td>
+            <td></td>
+          </tr>
+          <tr class="sw-lane-mgr" data-lane="mgr">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Actor 2</span><div class="sw-actor-grp">Người duyệt PO phía IVC</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">TRẦN THIỆN KHIÊM</span><span class="sw-actor-role">(IVC_SAL_Staff_CV Planning)</span></li><li><span class="sw-actor-name">TRẦN PHƯƠNG NAM</span><span class="sw-actor-role">(IVC_SAL_HOD)</span></li></ul></th>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card mgr" data-node="b2">
+                <div class="sw-card-head"><span class="sw-badge">B2</span></div>
+                <div class="sw-card-ttl">Duyệt PO 2 cấp</div>
+                <ul>
+                  <li>TRẦN THIỆN KHIÊM duyệt trước, TRẦN PHƯƠNG NAM duyệt sau.</li>
+                  <li>Duyệt đủ: <code>Purchase_Order__c.<wbr>Status__c</code> = Approved</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">↓ DMS tạo Contract</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XWC000006HIjR2AW/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0001098 trên Partial">PO PSPO0001098</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr class="sw-lane-part" data-lane="part">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Actor 3</span><div class="sw-actor-grp">Nhân viên DIS (xử lý SO, xuất xe)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">PHẠM HẢI ĐĂNG</span><span class="sw-actor-role">(IVC_DIS_Staff_CV &amp; LCV)</span></li></ul></th>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b3">
+                <div class="sw-card-head"><span class="sw-badge">B3</span></div>
+                <div class="sw-card-ttl">Activate Contract</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG mở Contract, bấm Button <b>"Activate"</b>.</li>
+                  <li><code>Contract.<wbr>Status</code> = Activated</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS sinh SO gốc</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Contract/800WC00000V29LVYAZ/view" target="_blank" rel="noopener" draggable="false" title="Mở Contract 00000287 trên Partial">Contract 00000287</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b4">
+                <div class="sw-card-head"><span class="sw-badge">B4</span></div>
+                <div class="sw-card-ttl">Mở SO gốc</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code> (bắt buộc).</li>
+                  <li>Đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ Gửi sang ERP</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002AdF3YAK/view" target="_blank" rel="noopener" draggable="false" title="Mở SO ARSO0002594 trên Partial">SO ARSO0002594</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b7">
+                <div class="sw-card-head"><span class="sw-badge">B7</span></div>
+                <div class="sw-card-ttl">Complete phiếu GI</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG mở phiếu GI, đổi <code>Inventory_Transaction__c.<wbr>Status__c</code> = Completed</li>
+                  <li>+ DO phải có <code>Delivery_Order__c.<wbr>Receiving_Warehouse__c</code></li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS chuyển xe đi</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784X3YAI/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260805-00001 trên Partial">GI-20260805-00001</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr class="sw-lane-dms" data-lane="dms">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Hệ thống</span><div class="sw-actor-grp">Salesforce (DMS), tự động</div></th>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b2-dms">
+                <div class="sw-card-head"><span class="sw-badge">B2.2</span></div>
+                <div class="sw-card-ttl">Tự tạo Contract</div>
+                <ul>
+                  <li>Tạo <code>Contract</code> gắn PO và đại lý:</li>
+                  <li><code>Contract.<wbr>Purchase_Order__c</code> = PO</li>
+                  <li><code>Contract.<wbr>AccountId</code> = <code>Purchase_Order__c.<wbr>Dealer__c</code></li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 3</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Contract/800WC00000V29LVYAZ/view" target="_blank" rel="noopener" draggable="false" title="Mở Contract 00000287 trên Partial">Contract 00000287</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b3-dms">
+                <div class="sw-card-head"><span class="sw-badge">B3.1</span></div>
+                <div class="sw-card-ttl">Tự tạo SO gốc</div>
+                <ul>
+                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn PO và Contract.</li>
+                  <li>Mỗi xe một dòng: <code>Sales_Order_Item__c.<wbr>Quantity__c</code> = 1</li>
+                  <li>Giá và discount lấy từ <code>Purchase_Order_Item__c</code>.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 4</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002AdF3YAK/view" target="_blank" rel="noopener" draggable="false" title="Mở SO ARSO0002594 trên Partial">SO ARSO0002594</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b4-dms">
+                <div class="sw-card-head"><span class="sw-badge">B4.1</span></div>
+                <div class="sw-card-ttl">Gửi SO sang ERP</div>
+                <ul>
+                  <li>Tạo hook <code>CreateSO</code> khi SO chuyển sang Open.</li>
+                  <li>Giá gửi đi là giá trước discount: <code>Sales_Order_Item__c.<wbr>Amount__c</code></li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x8A52AI/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132611 trên Partial">Hook DH-00132611</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b5-dms">
+                <div class="sw-card-head"><span class="sw-badge">B5.1</span></div>
+                <div class="sw-card-ttl">Tạo DO bán xe và phiếu GI</div>
+                <ul>
+                  <li>Tạo <code>Delivery_Order__c</code> Record Type <code>Dealer_Vehicle_DO</code>, <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Good Issue</li>
+                  <li><code>Sales_Order__c.<wbr>Status__c</code>: Open → Delivery</li>
+                  <li>Tạo phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Draft, kèm Work Order PDI.</li>
+                  <li>Gắn DO vào dòng hàng có cùng số khung.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 7</span><span class="sw-pill stop">→ ERP hủy packing: Bước 6</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO-20260805-1207</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784X3YAI/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260805-00001 trên Partial">GI-20260805-00001</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card cancel" data-node="b6-dms">
+                <div class="sw-card-head"><span class="sw-badge">B6.1 – ERP hủy packing</span></div>
+                <div class="sw-card-ttl">Hủy DO bán xe và phiếu GI</div>
+                <ul>
+                  <li>Tìm DO: <code>Delivery_Order__c.<wbr>External_ID__c</code> = <code>PackingSlipId</code></li>
+                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li><code>Inventory_Transaction__c.<wbr>Status__c</code> = Cancelled</li>
+                  <li>Giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code>. Dòng hàng vẫn gắn DO đã hủy.</li>
+                  <li>Không tìm thấy DO: hook báo "Delivery Order not found."</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 5, tạo DO mới</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC00000485xtYAA/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260819-1284 trên Partial">DO-20260819-1284</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000007IlIzYAK/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260819-00001 trên Partial">GI-20260819-00001</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b7-dms">
+                <div class="sw-card-head"><span class="sw-badge">B7.1</span></div>
+                <div class="sw-card-ttl">Xe đang giao, tạo phiếu GR</div>
+                <ul>
+                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = In Transit</li>
+                  <li>Tạo phiếu GR cho đại lý: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Draft</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 8</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO-20260805-1207</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784f7YAA/view" target="_blank" rel="noopener" draggable="false" title="Mở GR-20260805-00001 trên Partial">GR-20260805-00001</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto end" data-node="b8-dms">
+                <div class="sw-card-head"><span class="sw-badge">B8.1</span></div>
+                <div class="sw-card-ttl">Đóng DO bán xe (DO gốc)</div>
+                <ul>
+                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion</li>
+                  <li><code>Vehicle__c.<wbr>Status__c</code> = Delivered</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">✓ Kết thúc nếu không trả xe</span><span class="sw-pill next">→ Trả xe: Bước 9</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO-20260805-1207</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card reject" data-node="b9-skip">
+                <div class="sw-card-head"><span class="sw-badge">B9.2 – Bỏ qua</span></div>
+                <div class="sw-card-ttl">Không thấy SO gốc</div>
+                <ul>
+                  <li>Không tạo SO Return, hook ghi "Skipped".</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill stop">✕ Dừng</span></div>
+                <div class="sw-demo"><span class="sw-btn-none">Partial: chưa có bản ghi mẫu</span></div>
+              </div>
+              <div class="sw-card auto" data-node="b9-dms">
+                <div class="sw-card-head"><span class="sw-badge">B9.1</span></div>
+                <div class="sw-card-ttl">Tạo SO Return</div>
+                <ul>
+                  <li>Tìm SO gốc: <code>Sales_Order__c.<wbr>SalesId__c</code> = <code>SalesId_Orig</code></li>
+                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                  <li><code>Sales_Order__c.<wbr>Sales_Order_Ref__c</code> = SO gốc</li>
+                  <li><code>Sales_Order__c.<wbr>Purchase_Order__c</code> = PO của SO gốc</li>
+                  <li>Dòng hàng: <code>Sales_Order_Item__c.<wbr>Quantity__c</code> = -1</li>
+                  <li><code>Sales_Order_Item__c.<wbr>Product__c</code> khớp cả mã xe <code>Product2.<wbr>D365FO_ItemId__c</code> và mã màu <code>Product2.<wbr>D365FO_Color__c</code>. Không khớp thì để trống.</li>
+                </ul>
+                <div class="sw-links"><a class="sw-pill ok" href="#s12">→ DLR đã nhập kho: Bước 10, mục 1.2</a><a class="sw-pill back" href="#s13">→ DLR chưa nhập kho: Bước 10, mục 1.3</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002wy2fYAA/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006407 trên Partial">SO Return ARSO0006407</a></div>
+              </div>
+            </div></td>
+          </tr>
+          <tr class="sw-lane-erp" data-lane="erp">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Hệ thống</span><div class="sw-actor-grp">ERP (D365FO)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">D365FO.integration</span><span class="sw-actor-role">(D365FO profile)</span></li></ul></th>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b4-erp">
+                <div class="sw-card-head"><span class="sw-badge">B4.2</span></div>
+                <div class="sw-card-ttl">Tạo SO trên ERP, trả kết quả</div>
+                <ul>
+                  <li>Hook <code>Sync_ResultSO</code>: ghi số SO ERP vào <code>Sales_Order__c.<wbr>SalesId__c</code></li>
+                  <li>Hook <code>8a_ConfirmSO</code>: ghi số khung vào <code>Sales_Order_Item__c.<wbr>Vehicle__c</code>, cập nhật Product, giá, discount.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 5</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x8Ev2AI/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132614 trên Partial">Hook DH-00132614</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x8tF2AQ/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132623 trên Partial">Hook DH-00132623</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b5-erp">
+                <div class="sw-card-head"><span class="sw-badge">B5</span></div>
+                <div class="sw-card-ttl">Post packing slip</div>
+                <ul>
+                  <li>Gửi hook <code>8_PostPacking</code> với số SO gốc, số packing slip và số khung.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS tạo DO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x94X2AQ/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132627 trên Partial">Hook DH-00132627</a></div>
+              </div>
+              <div class="sw-card erp" data-node="b5-inv">
+                <div class="sw-card-head"><span class="sw-badge">B5.2</span></div>
+                <div class="sw-card-ttl">Post hóa đơn bán</div>
+                <ul>
+                  <li>Gửi hook <code>9_PostInvoice</code>. DMS tạo Invoice và gắn vào DO:</li>
+                  <li><code>Delivery_Order__c.<wbr>Invoice__c</code></li>
+                  <li><code>Delivery_Order__c.<wbr>ERP_Status__c</code> = Invoiced</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">✓ Xong hóa đơn</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002xAdJ2AU/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132641 trên Partial">Hook DH-00132641</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Invoice__c/a0rWC00001LwTxtYAF/view" target="_blank" rel="noopener" draggable="false" title="Mở Invoice INV-ARIN0066152 trên Partial">Invoice INV-ARIN0066152</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card cancel" data-node="b6-erp">
+                <div class="sw-card-head"><span class="sw-badge">B6</span></div>
+                <div class="sw-card-ttl">Hủy packing của DO bán xe</div>
+                <ul>
+                  <li>Gửi hook <code>8a_CancelDelivered</code> với <code>PackingSlipId</code>.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill stop">↑ DMS hủy theo</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC0000033yCP2AY/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00139156 trên Partial">Hook DH-00139156</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b9">
+                <div class="sw-card-head"><span class="sw-badge">B9</span></div>
+                <div class="sw-card-ttl">Tạo SO Return trên ERP</div>
+                <ul>
+                  <li>Gửi hook <code>SO_Return</code> với <code>SalesId_Orig</code> (số SO gốc), mã xe, mã màu, số khung.</li>
+                  <li>Gửi được cả khi đại lý chưa nhận xe.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS tạo SO Return</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004E6ZW2A0/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00231540 trên Partial">Hook DH-00231540</a></div>
+              </div>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="sw-edges" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <h3 id="s12">1.2 Sơ đồ Swimlane – SO Return khi DLR đã nhập kho (Bước 10 đến 15, code trên Partial)</h3>
+    <div class="sw-wrap">
+      <div class="sw-stage">
+      <table class="sw-table" style="--sw-cols:6" aria-label="Sơ đồ Swimlane SO Return khi DLR đã nhập kho">
+        <thead>
+          <tr>
+            <th class="sw-corner"><div class="sw-corner-title">Vai trò / Actor</div><div class="sw-corner-sub">Họ và tên (Role)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 10</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 11</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 12</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">DLR đã nhập kho: có phiếu GI</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 13</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đóng SO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 14</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Tạo SO bán bù</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 15</span><span class="sw-step-arr">✓</span></div><div class="sw-step-ttl">Gửi SO bán bù sang ERP</div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="sw-lane-part" data-lane="part">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Actor 3</span><div class="sw-actor-grp">Nhân viên DIS (xử lý SO, xuất xe)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">PHẠM HẢI ĐĂNG</span><span class="sw-actor-role">(IVC_DIS_Staff_CV &amp; LCV)</span></li></ul></th>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b12-gi">
+                <div class="sw-card-head"><span class="sw-badge">B12.3</span></div>
+                <div class="sw-card-ttl">Complete phiếu GI của DO Return</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG mở phiếu GI, đổi <code>Inventory_Transaction__c.<wbr>Status__c</code> = Completed</li>
+                  <li>Xe được xuất khỏi kho đại lý.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 13</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000008y9yHYAQ/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20261225-00001 trên Partial">GI-20261225-00001</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b14">
+                <div class="sw-card-head"><span class="sw-badge">B14</span></div>
+                <div class="sw-card-ttl">Tạo SO bán bù từ PO</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG mở PO, bấm Button <b>"Create Sale Order"</b>.</li>
+                  <li>Popup <b>"Create Resale Sales Order"</b> liệt kê xe của SO Return chưa được bán bù [<code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = false].</li>
+                  <li>Giá và discount điền sẵn theo SO gốc. Chọn xe, sửa giá nếu cần, bấm Button <b>"Save"</b>.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS tạo SO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XVu000009qR3nMAE/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0000822 trên Partial">PO PSPO0000822</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b15">
+                <div class="sw-card-head"><span class="sw-badge">B15</span></div>
+                <div class="sw-card-ttl">Mở SO bán bù</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code>, đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ Gửi sang ERP</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002S9onYAC/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0002825 trên Partial">SO bán bù ARSO0002825</a></div>
+              </div>
+            </div></td>
+          </tr>
+          <tr class="sw-lane-dms" data-lane="dms">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Hệ thống</span><div class="sw-actor-grp">Salesforce (DMS), tự động</div></th>
+            <td><div class="sw-stack">
+              <div class="sw-card decide" data-node="b10-decide">
+                <div class="sw-card-head"><span class="sw-badge">B10.2 – Điều kiện</span></div>
+                <div class="sw-card-ttl">DLR đã nhập kho chưa?</div>
+                <ul>
+                  <li>DO gốc = DO cùng xe, thuộc SO gốc.</li>
+                  <li>DLR <b>đã</b> nhập kho: DO gốc đã Completion [<code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion]</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">→ Đã nhập kho: Bước 12.1</span><a class="sw-pill back" href="#s13">Chưa nhập kho: mục 1.3</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004KHaHYAW/view" target="_blank" rel="noopener" draggable="false" title="Mở DO gốc DO-20261001-1388 trên Partial">DO gốc DO-20261001-1388</a></div>
+              </div>
+              <div class="sw-card auto" data-node="b10-dms">
+                <div class="sw-card-head"><span class="sw-badge">B10.1</span></div>
+                <div class="sw-card-ttl">Tạo DO Return</div>
+                <ul>
+                  <li>Tạo <code>Delivery_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, gắn SO Return.</li>
+                  <li>Gắn DO vào dòng hàng có cùng số khung.</li>
+                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = -1</li>
+                  <li>Delivery Remain về 0: <code>Sales_Order_Item__c.<wbr>BackOrderQuantity__c</code> = 0</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ Xét DLR đã nhập kho chưa</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004nXzpYAE/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261225-3683 trên Partial">DO Return DO-20261225-3683</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002vvdBYAQ/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006396 trên Partial">SO Return ARSO0006396</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card cancel" data-node="b11-dms">
+                <div class="sw-card-head"><span class="sw-badge">B11.1 – ERP hủy packing</span></div>
+                <div class="sw-card-ttl">Hủy DO Return, mở lại dòng hàng</div>
+                <ul>
+                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li>Phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Cancelled</li>
+                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = 0, gỡ DO khỏi dòng hàng.</li>
+                  <li>Delivery Remain quay về -1.</li>
+                  <li>Giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code></li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 10, tạo DO Return mới</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004mNG9YAM/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261222-3669 trên Partial">DO Return DO-20261222-3669</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000008wUNhYAM/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20261222-00003 trên Partial">GI-20261222-00003</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b12-yes">
+                <div class="sw-card-head"><span class="sw-badge">B12.1 – DLR đã nhập kho</span></div>
+                <div class="sw-card-ttl">Có phiếu GI</div>
+                <ul>
+                  <li><code>Sales_Order__c.<wbr>Status__c</code> (SO Return) = Delivery</li>
+                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> (DO Return) = Good Issue</li>
+                  <li>Tạo phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Draft</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">↑ Complete phiếu GI</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004nXzpYAE/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261225-3683 trên Partial">DO Return DO-20261225-3683</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000008y9yHYAQ/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20261225-00001 trên Partial">GI-20261225-00001</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto end" data-node="b13-dms">
+                <div class="sw-card-head"><span class="sw-badge">B13.1</span></div>
+                <div class="sw-card-ttl">Đóng SO Return</div>
+                <ul>
+                  <li>GI Completed: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion và <code>Sales_Order__c.<wbr>Status__c</code> = Completed</li>
+                  <li>Có hóa đơn: ghi <code>Sales_Order__c.<wbr>Invoice_Number__c</code> và <code>Sales_Order__c.<wbr>Status__c</code> = Completed</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">✓ Xong SO Return</span><span class="sw-pill next">→ Bán bù: Bước 14</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002vWDJYA2/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006381 trên Partial">SO Return ARSO0006381</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b14-dms">
+                <div class="sw-card-head"><span class="sw-badge">B14.1</span></div>
+                <div class="sw-card-ttl">Tạo SO bán bù</div>
+                <ul>
+                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn cùng PO.</li>
+                  <li>Dòng SO Return: <code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = true</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 15</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002wyAjYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0006410 trên Partial">SO bán bù ARSO0006410</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b15-dms">
+                <div class="sw-card-head"><span class="sw-badge">B15.1</span></div>
+                <div class="sw-card-ttl">Gửi SO bán bù sang ERP</div>
+                <ul>
+                  <li>Tạo hook <code>CreateSO</code> như SO gốc.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000003UqU52AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00168689 trên Partial">Hook DH-00168689</a></div>
+              </div>
+            </div></td>
+          </tr>
+          <tr class="sw-lane-erp" data-lane="erp">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Hệ thống</span><div class="sw-actor-grp">ERP (D365FO)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">D365FO.integration</span><span class="sw-actor-role">(D365FO profile)</span></li></ul></th>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b10">
+                <div class="sw-card-head"><span class="sw-badge">B10</span></div>
+                <div class="sw-card-ttl">Post packing slip của SO Return</div>
+                <ul>
+                  <li>Gửi hook <code>8_PostPacking</code> với số SO Return, số packing slip và số khung.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS tạo DO Return</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004E6Xt2AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00231409 trên Partial">Hook DH-00231409</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card cancel" data-node="b11-erp">
+                <div class="sw-card-head"><span class="sw-badge">B11</span></div>
+                <div class="sw-card-ttl">Hủy packing của DO Return</div>
+                <ul>
+                  <li>Gửi hook <code>8a_CancelDelivered</code> với <code>PackingSlipId</code>.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill stop">↑ DMS hủy theo</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004CPJh2AO/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00228605 trên Partial">Hook DH-00228605</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b13-erp">
+                <div class="sw-card-head"><span class="sw-badge">B13</span></div>
+                <div class="sw-card-ttl">Post hóa đơn trả hàng</div>
+                <ul>
+                  <li>Gửi hook <code>Sync_InvoiceSO</code> [<code>SO_Type</code> = SO_Return] với số SO Return (<code>SalesId</code>) và số hóa đơn (<code>InvoiceId</code>).</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS ghi số hóa đơn</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004BtV72AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00227518 trên Partial">Hook DH-00227518</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp end" data-node="b15-erp">
+                <div class="sw-card-head"><span class="sw-badge">B15.2</span></div>
+                <div class="sw-card-ttl">Tạo SO bán bù trên ERP</div>
+                <ul>
+                  <li>Trả số SO về DMS.</li>
+                  <li>Giao xe lần nữa theo Bước 5 đến Bước 8 (mục 1.1).</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">✓ Kết thúc luồng trả xe</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000003UqXJ2A0/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00168690 trên Partial">Hook DH-00168690</a></div>
+              </div>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="sw-edges" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <h3 id="s13">1.3 Sơ đồ Swimlane – SO Return khi DLR chưa nhập kho (Bước 10 đến 15, code trên Partial)</h3>
+    <div class="sw-wrap">
+      <div class="sw-stage">
+      <table class="sw-table" style="--sw-cols:6" aria-label="Sơ đồ Swimlane SO Return khi DLR chưa nhập kho">
+        <thead>
+          <tr>
+            <th class="sw-corner"><div class="sw-corner-title">Vai trò / Actor</div><div class="sw-corner-sub">Họ và tên (Role)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 10</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 11</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 12</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">DLR chưa nhập kho: không có phiếu GI</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 13</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Ghi hóa đơn cho SO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 14</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Tạo SO bán bù</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 15</span><span class="sw-step-arr">✓</span></div><div class="sw-step-ttl">Gửi SO bán bù sang ERP</div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="sw-lane-part" data-lane="part">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Actor 3</span><div class="sw-actor-grp">Nhân viên DIS (xử lý SO, xuất xe)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">PHẠM HẢI ĐĂNG</span><span class="sw-actor-role">(IVC_DIS_Staff_CV &amp; LCV)</span></li></ul></th>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b14">
+                <div class="sw-card-head"><span class="sw-badge">B14</span></div>
+                <div class="sw-card-ttl">Tạo SO bán bù từ PO</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG mở PO, bấm Button <b>"Create Sale Order"</b>.</li>
+                  <li>Popup <b>"Create Resale Sales Order"</b> liệt kê xe của SO Return chưa được bán bù [<code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = false].</li>
+                  <li>Giá và discount điền sẵn theo SO gốc. Chọn xe, sửa giá nếu cần, bấm Button <b>"Save"</b>.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS tạo SO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XWC000006HKQH2A4/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0001099 trên Partial">PO PSPO0001099</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card part" data-node="b15">
+                <div class="sw-card-head"><span class="sw-badge">B15</span></div>
+                <div class="sw-card-ttl">Mở SO bán bù</div>
+                <ul>
+                  <li>PHẠM HẢI ĐĂNG chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code>, đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ Gửi sang ERP</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002S9onYAC/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0002825 trên Partial">SO bán bù ARSO0002825</a></div>
+              </div>
+            </div></td>
+          </tr>
+          <tr class="sw-lane-dms" data-lane="dms">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Hệ thống</span><div class="sw-actor-grp">Salesforce (DMS), tự động</div></th>
+            <td><div class="sw-stack">
+              <div class="sw-card decide" data-node="b10-decide">
+                <div class="sw-card-head"><span class="sw-badge">B10.2 – Điều kiện</span></div>
+                <div class="sw-card-ttl">DLR đã nhập kho chưa?</div>
+                <ul>
+                  <li>DO gốc = DO cùng xe, thuộc SO gốc.</li>
+                  <li>DLR <b>chưa</b> nhập kho: DO gốc chưa Completion [<code>Delivery_Order__c.<wbr>Delivery_Status__c</code> ≠ Completion]</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill back">→ Chưa nhập kho: Bước 12.2</span><a class="sw-pill ok" href="#s12">Đã nhập kho: mục 1.2</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045FIfYAM/view" target="_blank" rel="noopener" draggable="false" title="Mở DO gốc DO-20260805-1208 trên Partial">DO gốc DO-20260805-1208</a></div>
+              </div>
+              <div class="sw-card auto" data-node="b10-dms">
+                <div class="sw-card-head"><span class="sw-badge">B10.1</span></div>
+                <div class="sw-card-ttl">Tạo DO Return</div>
+                <ul>
+                  <li>Tạo <code>Delivery_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, gắn SO Return.</li>
+                  <li>Gắn DO vào dòng hàng có cùng số khung.</li>
+                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = -1</li>
+                  <li>Delivery Remain về 0: <code>Sales_Order_Item__c.<wbr>BackOrderQuantity__c</code> = 0</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ Xét DLR đã nhập kho chưa</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004oXT7YAM/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261228-3700 trên Partial">DO Return DO-20261228-3700</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002xmInYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006429 trên Partial">SO Return ARSO0006429</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card cancel" data-node="b11-dms">
+                <div class="sw-card-head"><span class="sw-badge">B11.1 – ERP hủy packing</span></div>
+                <div class="sw-card-ttl">Hủy DO Return, mở lại dòng hàng</div>
+                <ul>
+                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = 0, gỡ DO khỏi dòng hàng.</li>
+                  <li>Delivery Remain quay về -1.</li>
+                  <li>Giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code></li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 10, tạo DO Return mới</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004oXRVYA2/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261228-3699 trên Partial">DO Return DO-20261228-3699</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card decide" data-node="b12-no">
+                <div class="sw-card-head"><span class="sw-badge">B12.2 – DLR chưa nhập kho</span></div>
+                <div class="sw-card-ttl">Không có phiếu GI</div>
+                <ul>
+                  <li>DO gốc: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li>DO Return: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion</li>
+                  <li>SO Return: <code>Sales_Order__c.<wbr>Status__c</code> = Completed</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Chờ hóa đơn: Bước 13</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045FIfYAM/view" target="_blank" rel="noopener" draggable="false" title="Mở DO gốc DO-20260805-1208 trên Partial">DO gốc DO-20260805-1208</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004oXT7YAM/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261228-3700 trên Partial">DO Return DO-20261228-3700</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002xmInYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006429 trên Partial">SO Return ARSO0006429</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto end" data-node="b13-dms">
+                <div class="sw-card-head"><span class="sw-badge">B13.1</span></div>
+                <div class="sw-card-ttl">Ghi số hóa đơn lên SO Return</div>
+                <ul>
+                  <li>Ghi <code>Sales_Order__c.<wbr>Invoice_Number__c</code></li>
+                  <li><code>Sales_Order__c.<wbr>Status__c</code> đã Completed từ Bước 12.2</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">✓ Xong SO Return</span><span class="sw-pill next">→ Bán bù: Bước 14</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002xmInYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006429 trên Partial">SO Return ARSO0006429</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b14-dms">
+                <div class="sw-card-head"><span class="sw-badge">B14.1</span></div>
+                <div class="sw-card-ttl">Tạo SO bán bù</div>
+                <ul>
+                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn cùng PO.</li>
+                  <li>Dòng SO Return: <code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = true</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">→ Sang Bước 15</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002xmNdYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0006430 trên Partial">SO bán bù ARSO0006430</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card auto" data-node="b15-dms">
+                <div class="sw-card-head"><span class="sw-badge">B15.1</span></div>
+                <div class="sw-card-ttl">Gửi SO bán bù sang ERP</div>
+                <ul>
+                  <li>Tạo hook <code>CreateSO</code> như SO gốc.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000003UqU52AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00168689 trên Partial">Hook DH-00168689</a></div>
+              </div>
+            </div></td>
+          </tr>
+          <tr class="sw-lane-erp" data-lane="erp">
+            <th class="sw-actor" scope="row"><span class="sw-actor-tag">Hệ thống</span><div class="sw-actor-grp">ERP (D365FO)</div>
+              <ul class="sw-actor-list"><li><span class="sw-actor-name">D365FO.integration</span><span class="sw-actor-role">(D365FO profile)</span></li></ul></th>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b10">
+                <div class="sw-card-head"><span class="sw-badge">B10</span></div>
+                <div class="sw-card-ttl">Post packing slip của SO Return</div>
+                <ul>
+                  <li>Gửi hook <code>8_PostPacking</code> với số SO Return, số packing slip và số khung.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS tạo DO Return</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004Fb3N2AS/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00234995 trên Partial">Hook DH-00234995</a></div>
+              </div>
+            </div></td>
+            <td><div class="sw-stack">
+              <div class="sw-card cancel" data-node="b11-erp">
+                <div class="sw-card-head"><span class="sw-badge">B11</span></div>
+                <div class="sw-card-ttl">Hủy packing của DO Return</div>
+                <ul>
+                  <li>Gửi hook <code>8a_CancelDelivered</code> với <code>PackingSlipId</code>.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill stop">↑ DMS hủy theo</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004Fb1l2AC/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00234994 trên Partial">Hook DH-00234994</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp" data-node="b13-erp">
+                <div class="sw-card-head"><span class="sw-badge">B13</span></div>
+                <div class="sw-card-ttl">Post hóa đơn trả hàng</div>
+                <ul>
+                  <li>Gửi hook <code>Sync_InvoiceSO</code> [<code>SO_Type</code> = SO_Return] với số SO Return (<code>SalesId</code>) và số hóa đơn (<code>InvoiceId</code>).</li>
+                  <li>PROD ngày 22/12/2026: cả 2 SO Return xe đều nhận hook này (DH-00323494, DH-00323502), không có <code>9_PostInvoice</code>. DO Return không gắn Invoice.</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS ghi số hóa đơn</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004Fb6b2AC/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00234997 trên Partial">Hook DH-00234997</a></div>
+              </div>
+            </div></td>
+            <td></td>
+            <td><div class="sw-stack">
+              <div class="sw-card erp end" data-node="b15-erp">
+                <div class="sw-card-head"><span class="sw-badge">B15.2</span></div>
+                <div class="sw-card-ttl">Tạo SO bán bù trên ERP</div>
+                <ul>
+                  <li>Trả số SO về DMS.</li>
+                  <li>Giao xe lần nữa theo Bước 5 đến Bước 8 (mục 1.1).</li>
+                </ul>
+                <div class="sw-links"><span class="sw-pill ok">✓ Kết thúc luồng trả xe</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000003UqXJ2A0/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00168690 trên Partial">Hook DH-00168690</a></div>
+              </div>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="sw-edges" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <h3 id="s14">1.4 Đồng bộ DMS ⇄ ERP (code trên Partial)</h3>
+    <h4 class="erp-flow">Luồng 1 – Tạo SO Return (SO_Return)</h4>
+    <p class="erp-tc">Ví dụ: DH-00322829 (PROD), DH-00228585 (Partial)</p>
+    <div class="diagram"><svg class="erp-svg" viewBox="0 0 940 439" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ DMS - ERP" font-family="Segoe UI, Arial, sans-serif" style="width:100%;height:auto;display:block"><defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs><rect x="30" y="10" width="410" height="395" rx="8" fill="#EEF4FB"/><rect x="500" y="10" width="410" height="395" rx="8" fill="#FDF3E7"/><rect x="30" y="10" width="410" height="34" rx="6" fill="#1F4E79"/><text x="235" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">DMS (Salesforce)</text><rect x="500" y="10" width="410" height="34" rx="6" fill="#B45309"/><text x="705" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">ERP (D365FO)</text><rect x="515" y="70" width="380" height="58" rx="8" fill="#fff" stroke="#B45309" stroke-width="1.6"/><circle cx="531" cy="89" r="11" fill="#B45309"/><text x="531" y="93" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">1</text><text x="549" y="94" font-size="13.5" fill="#1F2937">Confirm SO Return, gửi về DMS: SalesId_Orig</text><text x="549" y="113" font-size="13.5" fill="#1F2937">(số SO gốc), mã xe, mã màu, số khung</text><path d="M705,128 V155 H235 V180" stroke="#475569" stroke-width="2.4" fill="none" marker-end="url(#e1)"/><rect x="320" y="132" width="300" height="20" rx="4" fill="#fff" stroke="#CBD5E1"/><text x="470" y="147" font-size="12.5" fill="#1F2937" text-anchor="middle" font-weight="bold">SO_Return (ERP gửi về)</text><rect x="45" y="182" width="380" height="58" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="201" r="11" fill="#1F4E79"/><text x="61" y="205" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">2</text><text x="79" y="206" font-size="13.5" fill="#1F2937">API ApiD365FOHook nhận dữ liệu, lưu thành</text><text x="79" y="225" font-size="13.5" fill="#1F2937">D365FO Hook</text><path d="M79,240 V306" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#e1)"/><rect x="91" y="252" width="396" height="42" rx="4" fill="#FFFBEB" stroke="#F59E0B"/><text x="99" y="269" font-size="12.5" fill="#1F2937">Hook vừa lưu: trigger đọc function_name = SO_Return rồi</text><text x="99" y="286" font-size="12.5" fill="#1F2937">chạy Batch_SF_CreateSOReturn</text><rect x="45" y="308" width="380" height="77" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="327" r="11" fill="#1F4E79"/><text x="61" y="331" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">3</text><text x="79" y="332" font-size="13.5" fill="#1F2937">Tìm SO gốc theo SalesId_Orig → tạo SO Return</text><text x="79" y="351" font-size="13.5" fill="#1F2937">(Open), gắn SO gốc và PO gốc → tạo dòng hàng,</text><text x="79" y="370" font-size="13.5" fill="#1F2937">tìm Product theo mã xe + mã màu</text><text x="30" y="427" font-size="12.5" fill="#4B5563" font-style="italic">Không tìm thấy SO gốc: không tạo SO Return, hook ghi "Skipped" nhưng vẫn báo thành công.</text></svg></div>
+    <h4 class="erp-flow">Luồng 2 – Tạo DO Return (8_PostPacking)</h4>
+    <p class="erp-tc">Ví dụ: DH-00322852 (PROD), DH-00228586 (Partial)</p>
+    <div class="diagram"><svg class="erp-svg" viewBox="0 0 940 584" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ DMS - ERP" font-family="Segoe UI, Arial, sans-serif" style="width:100%;height:auto;display:block"><defs><marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs><rect x="30" y="10" width="410" height="540" rx="8" fill="#EEF4FB"/><rect x="500" y="10" width="410" height="540" rx="8" fill="#FDF3E7"/><rect x="30" y="10" width="410" height="34" rx="6" fill="#1F4E79"/><text x="235" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">DMS (Salesforce)</text><rect x="500" y="10" width="410" height="34" rx="6" fill="#B45309"/><text x="705" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">ERP (D365FO)</text><rect x="515" y="70" width="380" height="58" rx="8" fill="#fff" stroke="#B45309" stroke-width="1.6"/><circle cx="531" cy="89" r="11" fill="#B45309"/><text x="531" y="93" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">1</text><text x="549" y="94" font-size="13.5" fill="#1F2937">Post packing slip của SO Return, gửi về DMS:</text><text x="549" y="113" font-size="13.5" fill="#1F2937">PackingSlipId, số khung, Qty = -1</text><path d="M705,128 V155 H235 V180" stroke="#475569" stroke-width="2.4" fill="none" marker-end="url(#e2)"/><rect x="320" y="132" width="300" height="20" rx="4" fill="#fff" stroke="#CBD5E1"/><text x="470" y="147" font-size="12.5" fill="#1F2937" text-anchor="middle" font-weight="bold">8_PostPacking (ERP gửi về)</text><rect x="45" y="182" width="380" height="58" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="201" r="11" fill="#1F4E79"/><text x="61" y="205" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">2</text><text x="79" y="206" font-size="13.5" fill="#1F2937">Batch8PostPacking: tạo DO Return (Good Issue),</text><text x="79" y="225" font-size="13.5" fill="#1F2937">gắn vào SO Return theo SalesId</text><path d="M79,240 V306" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#e2)"/><rect x="91" y="252" width="396" height="42" rx="4" fill="#FFFBEB" stroke="#F59E0B"/><text x="99" y="269" font-size="12.5" fill="#1F2937">DO Return vừa tạo: trigger tìm DO gốc (cùng xe, thuộc</text><text x="99" y="286" font-size="12.5" fill="#1F2937">SO gốc) rồi rẽ nhánh theo trạng thái DO gốc</text><rect x="45" y="308" width="380" height="96" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="327" r="11" fill="#1F4E79"/><text x="61" y="331" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">3</text><text x="79" y="332" font-size="13.5" fill="#1F2937">DO gốc đã Completion → SO Return = Delivery,</text><text x="79" y="351" font-size="13.5" fill="#1F2937">tạo phiếu xuất kho Goods Issue (Draft)</text><text x="79" y="370" font-size="13.5" fill="#1F2937">DO gốc chưa Completion → hủy DO gốc,</text><text x="79" y="389" font-size="13.5" fill="#1F2937">DO Return = Completion, SO Return = Completed</text><path d="M79,404 V470" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#e2)"/><rect x="91" y="416" width="396" height="42" rx="4" fill="#FFFBEB" stroke="#F59E0B"/><text x="99" y="433" font-size="12.5" fill="#1F2937">Batch chạy xong: tìm dòng hàng của SO Return theo</text><text x="99" y="450" font-size="12.5" fill="#1F2937">số khung</text><rect x="45" y="472" width="380" height="58" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="491" r="11" fill="#1F4E79"/><text x="61" y="495" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">4</text><text x="79" y="496" font-size="13.5" fill="#1F2937">Gắn DO vào dòng hàng, ghi số đã giao = -1</text><text x="79" y="515" font-size="13.5" fill="#1F2937">→ Delivery Remain = 0</text><text x="30" y="572" font-size="12.5" fill="#4B5563" font-style="italic">Khi phiếu Goods Issue được chuyển sang Completed thì DO Return = Completion và SO Return = Completed.</text></svg></div>
+    <h4 class="erp-flow">Luồng 3 – ERP hủy packing của DO Return (8a_CancelDelivered)</h4>
+    <p class="erp-tc">Ví dụ: DH-00228605 (Partial)</p>
+    <div class="diagram"><svg class="erp-svg" viewBox="0 0 940 439" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ DMS - ERP" font-family="Segoe UI, Arial, sans-serif" style="width:100%;height:auto;display:block"><defs><marker id="e3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs><rect x="30" y="10" width="410" height="395" rx="8" fill="#EEF4FB"/><rect x="500" y="10" width="410" height="395" rx="8" fill="#FDF3E7"/><rect x="30" y="10" width="410" height="34" rx="6" fill="#1F4E79"/><text x="235" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">DMS (Salesforce)</text><rect x="500" y="10" width="410" height="34" rx="6" fill="#B45309"/><text x="705" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">ERP (D365FO)</text><rect x="515" y="70" width="380" height="58" rx="8" fill="#fff" stroke="#B45309" stroke-width="1.6"/><circle cx="531" cy="89" r="11" fill="#B45309"/><text x="531" y="93" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">1</text><text x="549" y="94" font-size="13.5" fill="#1F2937">Hủy packing slip của SO Return, gửi về DMS:</text><text x="549" y="113" font-size="13.5" fill="#1F2937">PackingSlipId</text><path d="M705,128 V155 H235 V180" stroke="#475569" stroke-width="2.4" fill="none" marker-end="url(#e3)"/><rect x="320" y="132" width="300" height="20" rx="4" fill="#fff" stroke="#CBD5E1"/><text x="470" y="147" font-size="12.5" fill="#1F2937" text-anchor="middle" font-weight="bold">8a_CancelDelivered (ERP gửi về)</text><rect x="45" y="182" width="380" height="77" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="201" r="11" fill="#1F4E79"/><text x="61" y="205" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">2</text><text x="79" y="206" font-size="13.5" fill="#1F2937">Batch8aCancelDelivered: tìm DO Return theo</text><text x="79" y="225" font-size="13.5" fill="#1F2937">PackingSlipId → DO Return = Cancelled,</text><text x="79" y="244" font-size="13.5" fill="#1F2937">phiếu Goods Issue (nếu có) = Cancelled</text><path d="M79,259 V325" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#e3)"/><rect x="91" y="271" width="396" height="42" rx="4" fill="#FFFBEB" stroke="#F59E0B"/><text x="99" y="288" font-size="12.5" fill="#1F2937">DO Return đã hủy: hệ thống tìm các dòng hàng của</text><text x="99" y="305" font-size="12.5" fill="#1F2937">SO Return đang gắn DO này</text><rect x="45" y="327" width="380" height="58" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="346" r="11" fill="#1F4E79"/><text x="61" y="350" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">3</text><text x="79" y="351" font-size="13.5" fill="#1F2937">Đưa số đã giao về 0, gỡ DO khỏi dòng hàng</text><text x="79" y="370" font-size="13.5" fill="#1F2937">→ Delivery Remain = -1</text><text x="30" y="427" font-size="12.5" fill="#4B5563" font-style="italic">Trên PROD hiện nay hook này báo "Delivery Order not found." vì bản sửa chưa lên PROD.</text></svg></div>
+    <h4 class="erp-flow">Luồng 4 – Hóa đơn (Sync_InvoiceSO)</h4>
+    <p class="erp-tc">Ví dụ: DH-00323502 (PROD), DH-00228543 (Partial)</p>
+    <div class="diagram"><svg class="erp-svg" viewBox="0 0 940 294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ DMS - ERP" font-family="Segoe UI, Arial, sans-serif" style="width:100%;height:auto;display:block"><defs><marker id="e4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs><rect x="30" y="10" width="410" height="250" rx="8" fill="#EEF4FB"/><rect x="500" y="10" width="410" height="250" rx="8" fill="#FDF3E7"/><rect x="30" y="10" width="410" height="34" rx="6" fill="#1F4E79"/><text x="235" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">DMS (Salesforce)</text><rect x="500" y="10" width="410" height="34" rx="6" fill="#B45309"/><text x="705" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">ERP (D365FO)</text><rect x="515" y="70" width="380" height="58" rx="8" fill="#fff" stroke="#B45309" stroke-width="1.6"/><circle cx="531" cy="89" r="11" fill="#B45309"/><text x="531" y="93" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">1</text><text x="549" y="94" font-size="13.5" fill="#1F2937">Post hóa đơn của SO Return, gửi về DMS:</text><text x="549" y="113" font-size="13.5" fill="#1F2937">SalesId, InvoiceId</text><path d="M705,128 V155 H235 V180" stroke="#475569" stroke-width="2.4" fill="none" marker-end="url(#e4)"/><rect x="320" y="132" width="300" height="20" rx="4" fill="#fff" stroke="#CBD5E1"/><text x="470" y="147" font-size="12.5" fill="#1F2937" text-anchor="middle" font-weight="bold">Sync_InvoiceSO (ERP gửi về)</text><rect x="45" y="182" width="380" height="58" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="201" r="11" fill="#1F4E79"/><text x="61" y="205" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">2</text><text x="79" y="206" font-size="13.5" fill="#1F2937">Batch_SF_SyncInvoiceSO: tìm SO Return theo</text><text x="79" y="225" font-size="13.5" fill="#1F2937">SalesId → ghi số hóa đơn, SO Return = Completed</text><text x="30" y="282" font-size="12.5" fill="#4B5563" font-style="italic">ERP gửi lặp cùng số hóa đơn: SO Return giữ nguyên, hook ghi "Skipped".</text></svg></div>
+    <h4 class="erp-flow">Luồng 5 – ERP hủy packing của DO bán xe (8a_CancelDelivered)</h4>
+    <p class="erp-tc">Ví dụ: DH-00286108, DH-00310572 (PROD)</p>
+    <div class="diagram"><svg class="erp-svg" viewBox="0 0 940 313" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ DMS - ERP" font-family="Segoe UI, Arial, sans-serif" style="width:100%;height:auto;display:block"><defs><marker id="e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs><rect x="30" y="10" width="410" height="269" rx="8" fill="#EEF4FB"/><rect x="500" y="10" width="410" height="269" rx="8" fill="#FDF3E7"/><rect x="30" y="10" width="410" height="34" rx="6" fill="#1F4E79"/><text x="235" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">DMS (Salesforce)</text><rect x="500" y="10" width="410" height="34" rx="6" fill="#B45309"/><text x="705" y="33" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">ERP (D365FO)</text><rect x="515" y="70" width="380" height="58" rx="8" fill="#fff" stroke="#B45309" stroke-width="1.6"/><circle cx="531" cy="89" r="11" fill="#B45309"/><text x="531" y="93" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">1</text><text x="549" y="94" font-size="13.5" fill="#1F2937">Hủy packing slip của SO bán xe, gửi về DMS:</text><text x="549" y="113" font-size="13.5" fill="#1F2937">PackingSlipId (SO_Type để trống)</text><path d="M705,128 V155 H235 V180" stroke="#475569" stroke-width="2.4" fill="none" marker-end="url(#e5)"/><rect x="320" y="132" width="300" height="20" rx="4" fill="#fff" stroke="#CBD5E1"/><text x="470" y="147" font-size="12.5" fill="#1F2937" text-anchor="middle" font-weight="bold">8a_CancelDelivered (ERP gửi về)</text><rect x="45" y="182" width="380" height="77" rx="8" fill="#fff" stroke="#1F4E79" stroke-width="1.6"/><circle cx="61" cy="201" r="11" fill="#1F4E79"/><text x="61" y="205" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">2</text><text x="79" y="206" font-size="13.5" fill="#1F2937">Batch8aCancelDelivered: tìm DO bán xe theo</text><text x="79" y="225" font-size="13.5" fill="#1F2937">PackingSlipId → DO = Cancelled,</text><text x="79" y="244" font-size="13.5" fill="#1F2937">phiếu Goods Issue = Cancelled</text><text x="30" y="301" font-size="12.5" fill="#4B5563" font-style="italic">SO bán giữ nguyên trạng thái. ERP post lại packing (8_PostPacking) thì DMS tạo DO mới.</text></svg></div>
+    <div class="box note">
+      <p><b>SO Return chỉ có chiều ERP → DMS.</b> DMS không gửi lệnh nào sang ERP cho SO Return. SO bán bù là SO bán thường nên đi chiều ngược lại, bằng hook <code>CreateSO</code> khi SO chuyển sang Open.</p>
+      <p><b>ERP nhận Code 200 chưa có nghĩa là DMS xử lý xong.</b> Code 200 chỉ báo hook đã được lưu. Kết quả thật xem trên D365FO Hook: <code>D365FO_Hook__c.<wbr>isSuccess__c</code> và <code>D365FO_Hook__c.<wbr>Message__c</code>.</p>
+    </div>
+
+    <h3 id="s15">1.5 Khi nào DO Return có phiếu GI</h3>
+    <p>DMS xem trạng thái của DO gốc lúc ERP gửi DO Return về. DO gốc là DO cùng xe, thuộc SO gốc.</p>
+    <table class="grid">
+      <thead><tr><th style="width:24%">DO gốc lúc đó</th><th style="width:38%">DMS xử lý</th><th style="width:38%">Ví dụ</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>Đã Completion</b><br>Đại lý đã nhận xe, phiếu nhập kho (GR) của DO gốc đã Completed.</td>
+          <td><b>Có GI</b> để xuất xe khỏi kho đại lý. DO Return là Good Issue, SO Return là Delivery. GI Completed thì cả hai mới đóng.</td>
+          <td>Partial: DO-20261225-3683 có GI-20261225-00001. DO gốc DO-20261001-1388 đã Completion.</td>
+        </tr>
+        <tr>
+          <td><b>Chưa Completion</b><br>Đại lý chưa nhận xe, GR chưa có hoặc còn Draft.</td>
+          <td><b>Không có GI.</b> DO gốc chuyển sang Cancelled, DO Return sang Completion, SO Return sang Completed.</td>
+          <td>PROD: DO-20261222-22500 và DO-20261222-22501. Hai DO gốc DO-20261218-22360 và DO-20261218-22361 đang là Good Issue, phiếu xuất kho còn Draft, bị chuyển sang Cancelled lúc 09:52 ngày 22/12.<br>Partial: DO-20261222-3668. DO gốc DO-20260721-973 có GR còn Draft, bị chuyển sang Cancelled.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ==== 2 ==== -->
+    <h2 id="s2">2. Mỗi ô lấy dữ liệu từ đâu</h2>
+    <h3 id="s21">2.1 SO Return</h3>
+    <p>Ví dụ dùng dòng hàng ARSO-0115793 của SO Return ARSO0037511 (số ERP ARSO0043778). Cột "Phải là" là kết quả khi áp dụng logic trên Partial.</p>
+    <table class="grid">
+      <thead><tr><th style="width:11%">Ô trên màn hình</th><th style="width:22%">Field</th><th style="width:33%">Cách lấy</th><th style="width:12%">PROD đang là</th><th style="width:22%">Phải là</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>SO gốc</td>
+          <td><code>Sales_Order__c.<wbr>Sales_Order_Ref__c</code></td>
+          <td>SO có <code>Sales_Order__c.<wbr>SalesId__c</code> = <code>SalesId_Orig</code> (ARSO0043223)</td>
+          <td>ARSO0031931</td><td>ARSO0031931</td>
+        </tr>
+        <tr>
+          <td>Purchase Order</td>
+          <td><code>Sales_Order__c.<wbr>Purchase_Order__c</code></td>
+          <td><code>Sales_Order__c.<wbr>Sales_Order_Ref__c.<wbr>Purchase_Order__c</code></td>
+          <td>PSPO0005590</td><td>PSPO0005590</td>
+        </tr>
+        <tr>
+          <td>Product</td>
+          <td><code>Sales_Order_Item__c.<wbr>Product__c</code></td>
+          <td>Khớp cả hai điều kiện:<br>+ <code>Product2.<wbr>D365FO_ItemId__c</code> = <code>ItemId</code> (TVL6001)<br>+ <code>Product2.<wbr>D365FO_Color__c</code> = <code>InventColorId</code> (WH527)</td>
+          <td>Trống</td><td>D-MAX PICKUP TRUCK (DOUBLE CAB) 4x2 M/T (UTR RG21 MY26)</td>
+        </tr>
+        <tr>
+          <td>Model</td>
+          <td><code>Sales_Order_Item__c.<wbr>FML_Model__c</code></td>
+          <td>Công thức: <code>Sales_Order_Item__c.<wbr>Product__c.<wbr>Model__c.<wbr>Name</code></td>
+          <td>Trống</td><td>D-MAX PICKUP TRUCK (DOUBLE CAB) 4x2 M/T (UTR RG21 MY26)</td>
+        </tr>
+        <tr>
+          <td>Product Code</td>
+          <td><code>Sales_Order_Item__c.<wbr>Product_Code__c</code></td>
+          <td>Công thức: <code>Sales_Order_Item__c.<wbr>Product__c.<wbr>ProductCode</code></td>
+          <td>Trống</td><td>TVL6001-WH527</td>
+        </tr>
+        <tr>
+          <td>Delivery Remain</td>
+          <td><code>Sales_Order_Item__c.<wbr>BackOrderQuantity__c</code></td>
+          <td>Công thức: <code>Sales_Order_Item__c.<wbr>Quantity__c</code> trừ <code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code></td>
+          <td>-1 (= -1 - 0)</td><td>0 (= -1 - (-1))</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="box note">
+      <p><b>Chỉ cần điền đúng Product.</b> Model, Product Code và Model Year đều là ô công thức đọc từ Product, nên cả ba tự có khi Product có.</p>
+      <p><b>Phải dùng cả mã màu.</b> Riêng mã xe TVL6001 trên PROD có 4 Product khác màu (WH527, BK569, SI568, WH527_2601). Ghép thêm mã màu thì còn đúng 1.</p>
+    </div>
+
+    <h3 id="s22">2.2 SO bán bù (popup Create Sale Order)</h3>
+    <p>Ví dụ trên Partial: PO PSPO0000822, SO Return ARSO0006407, SO gốc ARSO0001939, xe MPATFR87JTT001517, SO bán bù ARSO0006410.</p>
+    <table class="grid">
+      <thead><tr><th style="width:15%">Ô trên popup</th><th style="width:27%">Lưu vào field</th><th style="width:40%">Cách lấy</th><th style="width:18%">Ví dụ</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Unit Price</td>
+          <td><code>Sales_Order_Item__c.<wbr>Unit_Price__c</code></td>
+          <td>Dòng hàng của SO gốc có cùng xe (<code>Sales_Order_Item__c.<wbr>Vehicle__c</code>). Không tìm thấy, hoặc dòng đó chưa có giá, thì lấy từ SO Return. Sửa được.</td>
+          <td>635.000.000</td>
+        </tr>
+        <tr>
+          <td>Discount %</td>
+          <td><code>Sales_Order_Item__c.<wbr>Discount__c</code></td>
+          <td>Cùng dòng với Unit Price. Sửa được, từ 0 đến 100.</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <td>Discount Amount</td>
+          <td><code>Sales_Order_Item__c.<wbr>Discount_Amount__c</code></td>
+          <td>Cùng dòng với Unit Price. Sửa được, không âm.</td>
+          <td>19.000.000</td>
+        </tr>
+        <tr>
+          <td>Net Amount</td>
+          <td><code>Sales_Order_Item__c.<wbr>Net_Amount__c</code></td>
+          <td>Tự tính: Unit Price trừ Discount % trừ Discount Amount. Không được âm.</td>
+          <td>616.000.000</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="box note">
+      <p><b>Giá trước discount phải nằm ở <code>Sales_Order_Item__c.<wbr>Amount__c</code>.</b> Hook <code>CreateSO</code> tự trừ discount từ ô này. Ghi giá đã trừ vào đây thì ERP nhận giá bị trừ hai lần.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.sw-wrap').forEach(function (el) {
+        var isDown = false, moved = false, startX = 0, startLeft = 0;
+        el.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          isDown = true;
+          moved = false;
+          startX = e.clientX;
+          startLeft = el.scrollLeft;
+          el.classList.add('is-dragging');
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!isDown) return;
+          e.preventDefault();
+          if (Math.abs(e.clientX - startX) > 5) moved = true;
+          el.scrollLeft = startLeft - (e.clientX - startX);
+        });
+        function stopDrag() {
+          if (!isDown) return;
+          isDown = false;
+          el.classList.remove('is-dragging');
+        }
+        window.addEventListener('mouseup', stopDrag);
+        window.addEventListener('blur', stopDrag);
+        /* Kéo bắt đầu trên nút thì không mở link */
+        el.addEventListener('click', function (e) {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+      });
+
+      /* ===== Vẽ line nối HTML/CSS thuần giữa các bước (không dùng SVG) ===== */
+      var SW_EDGES = [
+        { from: 'b1',         to: 'b1-dlr',     mode: 'v-down',  cls: 'main' },
+        { from: 'b1-dlr',     to: 'b1',         mode: 'v-up',    cls: 'reject', dashed: true, dx: 80 },
+        { from: 'b1-dlr',     to: 'b2',         mode: 'z-right', cls: 'main' },
+        { from: 'b2',         to: 'b2-reject',  mode: 'v-up',    cls: 'reject', dashed: true },
+        { from: 'b2-reject',  to: 'b1',         mode: 'h-left',  cls: 'reject', dashed: true },
+        { from: 'b2',         to: 'b2-dms',     mode: 'v-down',  cls: 'ok' },
+        { from: 'b2-dms',     to: 'b3',         mode: 'z-right', cls: 'dms' },
+        { from: 'b3',         to: 'b3-dms',     mode: 'v-down',  cls: 'main' },
+        { from: 'b3-dms',     to: 'b4',         mode: 'z-right', cls: 'dms' },
+        { from: 'b4',         to: 'b4-dms',     mode: 'v-down',  cls: 'main' },
+        { from: 'b4-dms',     to: 'b4-erp',     mode: 'v-down',  cls: 'dms' },
+        { from: 'b4-erp',     to: 'b5-erp',     mode: 'h-right', cls: 'erp' },
+        { from: 'b5-erp',     to: 'b5-dms',     mode: 'v-up',    cls: 'erp' },
+        { from: 'b5-erp',     to: 'b5-inv',     mode: 'v-down',  cls: 'erp' },
+        { from: 'b5-dms',     to: 'b7',         mode: 'z-right', cls: 'main',   near: true, top: 26 },
+        { from: 'b5-erp',     to: 'b6-erp',     mode: 'h-right', cls: 'cancel', dashed: true },
+        { from: 'b6-erp',     to: 'b6-dms',     mode: 'v-up',    cls: 'cancel', dashed: true },
+        { from: 'b6-dms',     to: 'b5-dms',     mode: 'h-left',  cls: 'cancel', dashed: true },
+        { from: 'b7',         to: 'b7-dms',     mode: 'v-down',  cls: 'main' },
+        { from: 'b7-dms',     to: 'b8',         mode: 'z-right', cls: 'dms' },
+        { from: 'b8',         to: 'b8-dms',     mode: 'v-down',  cls: 'main' },
+        { from: 'b8-dms',     to: 'b9',         mode: 'z-right', cls: 'main' },
+        { from: 'b9',         to: 'b9-dms',     mode: 'v-up',    cls: 'erp' },
+        { from: 'b9-dms',     to: 'b9-skip',    mode: 'v-up',    cls: 'reject', dashed: true },
+        { from: 'b10',        to: 'b10-dms',    mode: 'v-up',    cls: 'erp' },
+        { from: 'b10-dms',    to: 'b10-decide', mode: 'v-up',    cls: 'check' },
+        { from: 'b10',        to: 'b11-erp',    mode: 'h-right', cls: 'cancel', dashed: true },
+        { from: 'b11-erp',    to: 'b11-dms',    mode: 'v-up',    cls: 'cancel', dashed: true },
+        { from: 'b11-dms',    to: 'b10-dms',    mode: 'h-left',  cls: 'cancel', dashed: true },
+        { from: 'b10-decide', to: 'b12-yes',    mode: 'over',    cls: 'ok',     lane: 'part' },
+        { from: 'b10-decide', to: 'b12-no',     mode: 'over',    cls: 'check',  lane: 'part' },
+        { from: 'b12-yes',    to: 'b12-gi',     mode: 'v-up',    cls: 'ok' },
+        { from: 'b12-gi',     to: 'b13-dms',    mode: 'z-right', cls: 'main',   mx: 6 },
+        { from: 'b12-no',     to: 'b13-erp',    mode: 'z-right', cls: 'check',  mx: -6 },
+        { from: 'b13-erp',    to: 'b13-dms',    mode: 'v-up',    cls: 'erp' },
+        { from: 'b13-dms',    to: 'b14',        mode: 'z-right', cls: 'main' },
+        { from: 'b14',        to: 'b14-dms',    mode: 'v-down',  cls: 'main' },
+        { from: 'b14-dms',    to: 'b15',        mode: 'z-right', cls: 'dms' },
+        { from: 'b15',        to: 'b15-dms',    mode: 'v-down',  cls: 'main' },
+        { from: 'b15-dms',    to: 'b15-erp',    mode: 'v-down',  cls: 'dms' }
+      ];
+
+      function drawSwimlaneEdges() {
+        document.querySelectorAll('.sw-stage').forEach(function (stage) {
+          var layer = stage.querySelector('.sw-edges');
+          if (!layer) return;
+          layer.innerHTML = '';
+          var sr = stage.getBoundingClientRect();
+          function box(id) {
+            var el = stage.querySelector('[data-node="' + id + '"]');
+            if (!el) return null;
+            var r = el.getBoundingClientRect();
+            return {
+              l: r.left - sr.left, r: r.right - sr.left,
+              t: r.top - sr.top,   b: r.bottom - sr.top,
+              cx: (r.left + r.right) / 2 - sr.left,
+              cy: (r.top + r.bottom) / 2 - sr.top
+            };
+          }
+          function addDiv(cls, style) {
+            var d = document.createElement('div');
+            d.className = cls;
+            Object.assign(d.style, style);
+            layer.appendChild(d);
+          }
+          function hLine(x1, x2, y, c) {
+            var left = Math.min(x1, x2), w = Math.abs(x2 - x1);
+            if (w < 1) return;
+            addDiv('sw-seg sw-h ' + c, { left: left + 'px', top: y + 'px', width: w + 'px' });
+          }
+          function vLine(x, y1, y2, c) {
+            var top = Math.min(y1, y2), h = Math.abs(y2 - y1);
+            if (h < 1) return;
+            addDiv('sw-seg sw-v ' + c, { left: x + 'px', top: top + 'px', height: h + 'px' });
+          }
+          function dot(x, y, c) {
+            addDiv('sw-dot ' + c, { left: x + 'px', top: y + 'px' });
+          }
+          function arr(x, y, dir, c) {
+            addDiv('sw-arr sw-arr-' + dir + ' ' + c, { left: x + 'px', top: y + 'px' });
+          }
+
+          /* Độ cao nằm trong cả hai thẻ, để đường ngang luôn chạm đúng thẻ */
+          function shared(a, b) { return Math.round((Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2); }
+
+          SW_EDGES.forEach(function (e) {
+            var A = box(e.from), B = box(e.to);
+            if (!A || !B) return;
+            var c = 'sw-ec-' + e.cls + (e.dashed ? ' sw-dashed' : '');
+            var sy = e.sy || 0, ty = e.ty || 0, mx = e.mx || 0;
+            if (e.mode === 'h-right') {
+              var y = shared(A, B) + sy;
+              dot(A.r, y, c); hLine(A.r, B.l - 4, y, c); arr(B.l, y, 'right', c);
+            } else if (e.mode === 'h-left') {
+              var yL = shared(A, B) + sy;
+              dot(A.l, yL, c); hLine(B.r + 4, A.l, yL, c); arr(B.r, yL, 'left', c);
+            } else if (e.mode === 'v-down') {
+              var xD = Math.round(A.cx) + (e.dx || 0);
+              dot(xD, A.b, c); vLine(xD, A.b, B.t - 4, c); arr(xD, B.t, 'down', c);
+            } else if (e.mode === 'v-up') {
+              var xU = Math.round(A.cx) + (e.dx || 0);
+              dot(xU, A.t, c); vLine(xU, B.b + 4, A.t, c); arr(xU, B.b, 'up', c);
+            } else if (e.mode === 'z-right') {
+              var y1 = (e.top ? Math.round(A.t) + e.top : Math.round(A.cy)) + sy;
+              var y2 = Math.round(B.cy) + ty;
+              var midX = (e.near ? Math.round(A.r) + 22 : Math.round((A.r + B.l) / 2)) + mx;
+              dot(A.r, y1, c);
+              hLine(A.r, midX, y1, c);
+              vLine(midX, y1, y2, c);
+              hLine(midX, B.l - 4, y2, c);
+              arr(B.l, y2, 'right', c);
+            } else if (e.mode === 'over') {
+              /* Vòng qua cột ở giữa: đi trong rãnh lên hàng trống e.lane, sang ngang, rồi xuống thẻ đích */
+              var row = stage.querySelector('tr[data-lane="' + e.lane + '"]').getBoundingClientRect();
+              var oy1 = Math.round(A.cy) + sy, oy2 = Math.round(B.cy) + ty;
+              var oyl = Math.round((row.top + row.bottom) / 2 - sr.top) + (e.ly || 0);
+              var ox1 = Math.round(A.r) + 22 + mx, ox2 = Math.round(B.l) - 22 + (e.mx2 || 0);
+              dot(A.r, oy1, c);
+              hLine(A.r, ox1, oy1, c);
+              vLine(ox1, oyl, oy1, c);
+              hLine(ox1, ox2, oyl, c);
+              vLine(ox2, oyl, oy2, c);
+              hLine(ox2, B.l - 4, oy2, c);
+              arr(B.l, oy2, 'right', c);
+            } else if (e.mode === 'c-right') {
+              var cy1 = Math.round(A.cy) + 12;
+              var cy2 = Math.round(B.t) + 22;
+              var cx = Math.round(Math.max(A.r, B.r)) + (e.dx || 10);
+              dot(A.r, cy1, c);
+              hLine(A.r, cx, cy1, c);
+              vLine(cx, cy1, cy2, c);
+              hLine(B.r + 4, cx, cy2, c);
+              arr(B.r, cy2, 'left', c);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('load', drawSwimlaneEdges);
+      window.addEventListener('resize', drawSwimlaneEdges);
+      window.addEventListener('beforeprint', drawSwimlaneEdges);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSwimlaneEdges);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(drawSwimlaneEdges);
+        document.querySelectorAll('.sw-table').forEach(function (t) { ro.observe(t); });
+      }
+      drawSwimlaneEdges();
+    })();
+  </script>
+</body>
+
+</html>
