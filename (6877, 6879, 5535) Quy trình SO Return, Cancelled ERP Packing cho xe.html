@@ -448,11 +448,11 @@
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 2</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">IVC duyệt PO</div></th>
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 3</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Activate Contract, sinh SO gốc</div></th>
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 4</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Mở SO gốc, gửi ERP</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 5</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing, sinh DO</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 6</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO bán xe</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 7</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Xuất kho xe (Goods Issue)</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 8</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đại lý nhận xe (Goods Receipt)</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 9</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP gửi SO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 5</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing SO gốc, sinh DO gốc</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 6</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO gốc</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 7</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Xuất kho xe của DO gốc (Goods Issue)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 8</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đại lý nhận xe của DO gốc (Goods Receipt)</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 9</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP gửi SO Return, DMS tạo SO Return</div></th>
           </tr>
         </thead>
         <tbody>
@@ -502,12 +502,12 @@
             <td><div class="sw-stack">
               <div class="sw-card" data-node="b8">
                 <div class="sw-card-head"><span class="sw-badge">B8</span></div>
-                <div class="sw-card-ttl">Kiểm tra xe và Complete phiếu GR</div>
+                <div class="sw-card-ttl">Kiểm tra xe và Complete phiếu GR của DO gốc</div>
                 <ul>
                   <li>User đại lý mở phiếu GR, đổi <code>Inventory_Transaction__c.<wbr>Status__c</code> = Completed</li>
                   <li>Điều kiện:<br>+ <code>Inventory_Transaction__c.<wbr>VRI_Number__c.<wbr>Status</code> = Completed<br>+ <code>Inventory_Transaction__c.<wbr>VRI_Number__c.<wbr>VRI_Result__c</code> = Pass</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ DMS đóng DO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS đóng DO gốc</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784f7YAA/view" target="_blank" rel="noopener" draggable="false" title="Mở GR-20260805-00001 trên Partial">GR-20260805-00001</a></div>
               </div>
             </div></td>
@@ -545,7 +545,7 @@
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b3">
                 <div class="sw-card-head"><span class="sw-badge">B3</span></div>
-                <div class="sw-card-ttl">Activate Contract</div>
+                <div class="sw-card-ttl">Activate Contract để sinh SO gốc</div>
                 <ul>
                   <li>PHẠM HẢI ĐĂNG mở Contract, bấm Button <b>"Activate"</b>.</li>
                   <li><code>Contract.<wbr>Status</code> = Activated</li>
@@ -557,13 +557,13 @@
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b4">
                 <div class="sw-card-head"><span class="sw-badge">B4</span></div>
-                <div class="sw-card-ttl">Mở SO gốc</div>
+                <div class="sw-card-ttl">Mở SO gốc (Draft → Open)</div>
                 <ul>
                   <li>PHẠM HẢI ĐĂNG chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code> (bắt buộc).</li>
-                  <li>Đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                  <li>SO gốc: đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ Gửi sang ERP</span></div>
-                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002AdF3YAK/view" target="_blank" rel="noopener" draggable="false" title="Mở SO ARSO0002594 trên Partial">SO ARSO0002594</a></div>
+                <div class="sw-links"><span class="sw-pill next">↓ Gửi SO gốc sang ERP</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002AdF3YAK/view" target="_blank" rel="noopener" draggable="false" title="Mở SO ARSO0002594 trên Partial">SO gốc ARSO0002594</a></div>
               </div>
             </div></td>
             <td></td>
@@ -571,10 +571,10 @@
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b7">
                 <div class="sw-card-head"><span class="sw-badge">B7</span></div>
-                <div class="sw-card-ttl">Complete phiếu GI</div>
+                <div class="sw-card-ttl">Complete phiếu GI của DO gốc</div>
                 <ul>
                   <li>PHẠM HẢI ĐĂNG mở phiếu GI, đổi <code>Inventory_Transaction__c.<wbr>Status__c</code> = Completed</li>
-                  <li>+ DO phải có <code>Delivery_Order__c.<wbr>Receiving_Warehouse__c</code></li>
+                  <li>Điều kiện:<br>+ DO gốc phải có <code>Delivery_Order__c.<wbr>Receiving_Warehouse__c</code></li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">↓ DMS chuyển xe đi</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784X3YAI/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260805-00001 trên Partial">GI-20260805-00001</a></div>
@@ -589,7 +589,7 @@
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b2-dms">
                 <div class="sw-card-head"><span class="sw-badge">B2.2</span></div>
-                <div class="sw-card-ttl">Tự tạo Contract</div>
+                <div class="sw-card-ttl">Tự tạo Contract từ PO đã duyệt</div>
                 <ul>
                   <li>Tạo <code>Contract</code> gắn PO và đại lý:</li>
                   <li><code>Contract.<wbr>Purchase_Order__c</code> = PO</li>
@@ -602,101 +602,101 @@
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b3-dms">
                 <div class="sw-card-head"><span class="sw-badge">B3.1</span></div>
-                <div class="sw-card-ttl">Tự tạo SO gốc</div>
+                <div class="sw-card-ttl">Tự tạo SO gốc (Draft) và dòng hàng</div>
                 <ul>
-                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn PO và Contract.</li>
+                  <li>Tạo SO gốc: <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn PO và Contract.</li>
                   <li>Mỗi xe một dòng: <code>Sales_Order_Item__c.<wbr>Quantity__c</code> = 1</li>
                   <li>Giá và discount lấy từ <code>Purchase_Order_Item__c</code>.</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">→ Sang Bước 4</span></div>
-                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002AdF3YAK/view" target="_blank" rel="noopener" draggable="false" title="Mở SO ARSO0002594 trên Partial">SO ARSO0002594</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002AdF3YAK/view" target="_blank" rel="noopener" draggable="false" title="Mở SO ARSO0002594 trên Partial">SO gốc ARSO0002594</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b4-dms">
                 <div class="sw-card-head"><span class="sw-badge">B4.1</span></div>
-                <div class="sw-card-ttl">Gửi SO sang ERP</div>
+                <div class="sw-card-ttl">Gửi SO gốc sang ERP</div>
                 <ul>
-                  <li>Tạo hook <code>CreateSO</code> khi SO chuyển sang Open.</li>
+                  <li>Tạo hook <code>CreateSO</code> khi SO gốc chuyển sang Open.</li>
                   <li>Giá gửi đi là giá trước discount: <code>Sales_Order_Item__c.<wbr>Amount__c</code></li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO gốc</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x8A52AI/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132611 trên Partial">Hook DH-00132611</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b5-dms">
                 <div class="sw-card-head"><span class="sw-badge">B5.1</span></div>
-                <div class="sw-card-ttl">Tạo DO bán xe và phiếu GI</div>
+                <div class="sw-card-ttl">Tạo DO gốc và phiếu GI, chuyển SO gốc sang Delivery</div>
                 <ul>
-                  <li>Tạo <code>Delivery_Order__c</code> Record Type <code>Dealer_Vehicle_DO</code>, <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Good Issue</li>
-                  <li><code>Sales_Order__c.<wbr>Status__c</code>: Open → Delivery</li>
+                  <li>Tạo DO gốc (DO của SO gốc): <code>Delivery_Order__c</code> Record Type <code>Dealer_Vehicle_DO</code>, <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Good Issue</li>
+                  <li>SO gốc: <code>Sales_Order__c.<wbr>Status__c</code> từ Open sang Delivery</li>
                   <li>Tạo phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Draft, kèm Work Order PDI.</li>
-                  <li>Gắn DO vào dòng hàng có cùng số khung.</li>
+                  <li>Gắn DO gốc vào dòng hàng của SO gốc có cùng số khung.</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">→ Sang Bước 7</span><span class="sw-pill stop">→ ERP hủy packing: Bước 6</span></div>
-                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO-20260805-1207</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784X3YAI/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260805-00001 trên Partial">GI-20260805-00001</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO gốc DO-20260805-1207</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784X3YAI/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260805-00001 trên Partial">GI-20260805-00001</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card cancel" data-node="b6-dms">
                 <div class="sw-card-head"><span class="sw-badge">B6.1 – ERP hủy packing</span></div>
-                <div class="sw-card-ttl">Hủy DO bán xe và phiếu GI</div>
+                <div class="sw-card-ttl">Hủy DO gốc và phiếu GI, giữ nguyên SO gốc</div>
                 <ul>
-                  <li>Tìm DO: <code>Delivery_Order__c.<wbr>External_ID__c</code> = <code>PackingSlipId</code></li>
-                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
-                  <li><code>Inventory_Transaction__c.<wbr>Status__c</code> = Cancelled</li>
-                  <li>Giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code>. Dòng hàng vẫn gắn DO đã hủy.</li>
+                  <li>Tìm DO gốc: <code>Delivery_Order__c.<wbr>External_ID__c</code> = <code>PackingSlipId</code></li>
+                  <li>DO gốc: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li>Phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Cancelled</li>
+                  <li>SO gốc: giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code>, dòng hàng vẫn gắn DO đã hủy.</li>
                   <li>Không tìm thấy DO: hook báo "Delivery Order not found."</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 5, tạo DO mới</span></div>
-                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC00000485xtYAA/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260819-1284 trên Partial">DO-20260819-1284</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000007IlIzYAK/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260819-00001 trên Partial">GI-20260819-00001</a></div>
+                <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 5, tạo DO gốc mới</span></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC00000485xtYAA/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260819-1284 trên Partial">DO gốc DO-20260819-1284</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000007IlIzYAK/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20260819-00001 trên Partial">GI-20260819-00001</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b7-dms">
                 <div class="sw-card-head"><span class="sw-badge">B7.1</span></div>
-                <div class="sw-card-ttl">Xe đang giao, tạo phiếu GR</div>
+                <div class="sw-card-ttl">Chuyển DO gốc sang In Transit, tạo phiếu GR</div>
                 <ul>
-                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = In Transit</li>
+                  <li>DO gốc: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = In Transit</li>
                   <li>Tạo phiếu GR cho đại lý: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Draft</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">→ Sang Bước 8</span></div>
-                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO-20260805-1207</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784f7YAA/view" target="_blank" rel="noopener" draggable="false" title="Mở GR-20260805-00001 trên Partial">GR-20260805-00001</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO gốc DO-20260805-1207</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC00000784f7YAA/view" target="_blank" rel="noopener" draggable="false" title="Mở GR-20260805-00001 trên Partial">GR-20260805-00001</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card auto end" data-node="b8-dms">
                 <div class="sw-card-head"><span class="sw-badge">B8.1</span></div>
-                <div class="sw-card-ttl">Đóng DO bán xe (DO gốc)</div>
+                <div class="sw-card-ttl">Đóng DO gốc, xe sang Delivered, SO gốc vẫn ở Delivery</div>
                 <ul>
-                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion</li>
+                  <li>DO gốc: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion</li>
                   <li>SO gốc: <code>Sales_Order__c.<wbr>Status__c</code> vẫn là Delivery, DMS không tự chuyển sang Completed</li>
-                  <li><code>Vehicle__c.<wbr>Status__c</code> = Delivered</li>
+                  <li>Xe: <code>Vehicle__c.<wbr>Status__c</code> = Delivered</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill ok">✓ Kết thúc nếu không trả xe</span><span class="sw-pill next">→ Trả xe: Bước 9</span></div>
-                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO-20260805-1207</a></div>
+                <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC0000045EuTYAU/view" target="_blank" rel="noopener" draggable="false" title="Mở DO-20260805-1207 trên Partial">DO gốc DO-20260805-1207</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card reject" data-node="b9-skip">
                 <div class="sw-card-head"><span class="sw-badge">B9.2 – Bỏ qua</span></div>
-                <div class="sw-card-ttl">Không thấy SO gốc</div>
+                <div class="sw-card-ttl">Không tìm thấy SO gốc, không tạo SO Return</div>
                 <ul>
-                  <li>Không tạo SO Return, hook ghi "Skipped".</li>
+                  <li>Hook ghi "Skipped".</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill stop">✕ Dừng</span></div>
                 <div class="sw-demo"><span class="sw-btn-none">Partial: chưa có bản ghi mẫu</span></div>
               </div>
               <div class="sw-card auto" data-node="b9-dms">
                 <div class="sw-card-head"><span class="sw-badge">B9.1</span></div>
-                <div class="sw-card-ttl">Tạo SO Return</div>
+                <div class="sw-card-ttl">Tạo SO Return và dòng hàng, gắn SO gốc và PO</div>
                 <ul>
                   <li>Tìm SO gốc: <code>Sales_Order__c.<wbr>SalesId__c</code> = <code>SalesId_Orig</code></li>
-                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
-                  <li><code>Sales_Order__c.<wbr>Sales_Order_Ref__c</code> = SO gốc</li>
-                  <li><code>Sales_Order__c.<wbr>Purchase_Order__c</code> = PO của SO gốc</li>
-                  <li>Dòng hàng: <code>Sales_Order_Item__c.<wbr>Quantity__c</code> = -1</li>
+                  <li>Tạo SO Return: <code>Sales_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                  <li>SO Return: <code>Sales_Order__c.<wbr>Sales_Order_Ref__c</code> = SO gốc</li>
+                  <li>SO Return: <code>Sales_Order__c.<wbr>Purchase_Order__c</code> = PO của SO gốc</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Quantity__c</code> = -1</li>
                   <li><code>Sales_Order_Item__c.<wbr>Product__c</code> khớp cả mã xe <code>Product2.<wbr>D365FO_ItemId__c</code> và mã màu <code>Product2.<wbr>D365FO_Color__c</code>. Không khớp thì để trống.</li>
                 </ul>
                 <div class="sw-links"><a class="sw-pill ok" href="#s12">→ DLR đã nhập kho: Bước 10, mục 1.2</a><a class="sw-pill back" href="#s13">→ DLR chưa nhập kho: Bước 10, mục 1.3</a></div>
@@ -713,10 +713,10 @@
             <td><div class="sw-stack">
               <div class="sw-card erp" data-node="b4-erp">
                 <div class="sw-card-head"><span class="sw-badge">B4.2</span></div>
-                <div class="sw-card-ttl">Tạo SO trên ERP, trả kết quả</div>
+                <div class="sw-card-ttl">Tạo SO gốc trên ERP, trả số SO và số khung về DMS</div>
                 <ul>
-                  <li>Hook <code>Sync_ResultSO</code>: ghi số SO ERP vào <code>Sales_Order__c.<wbr>SalesId__c</code></li>
-                  <li>Hook <code>8a_ConfirmSO</code>: ghi số khung vào <code>Sales_Order_Item__c.<wbr>Vehicle__c</code>, cập nhật Product, giá, discount.</li>
+                  <li>Hook <code>Sync_ResultSO</code>: ghi số SO ERP lên SO gốc [<code>Sales_Order__c.<wbr>SalesId__c</code>]</li>
+                  <li>Hook <code>8a_ConfirmSO</code>: ghi số khung lên dòng hàng của SO gốc [<code>Sales_Order_Item__c.<wbr>Vehicle__c</code>], cập nhật Product, giá, discount.</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">→ Sang Bước 5</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x8Ev2AI/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132614 trên Partial">Hook DH-00132614</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x8tF2AQ/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132623 trên Partial">Hook DH-00132623</a></div>
@@ -725,18 +725,18 @@
             <td><div class="sw-stack">
               <div class="sw-card erp" data-node="b5-erp">
                 <div class="sw-card-head"><span class="sw-badge">B5</span></div>
-                <div class="sw-card-ttl">Post packing slip</div>
+                <div class="sw-card-ttl">Post packing slip của SO gốc</div>
                 <ul>
                   <li>Gửi hook <code>8_PostPacking</code> với số SO gốc, số packing slip và số khung.</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↑ DMS tạo DO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↑ DMS tạo DO gốc</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000002x94X2AQ/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00132627 trên Partial">Hook DH-00132627</a></div>
               </div>
               <div class="sw-card erp" data-node="b5-inv">
                 <div class="sw-card-head"><span class="sw-badge">B5.2</span></div>
-                <div class="sw-card-ttl">Post hóa đơn bán</div>
+                <div class="sw-card-ttl">Post hóa đơn bán của SO gốc, gắn vào DO gốc</div>
                 <ul>
-                  <li>Gửi hook <code>9_PostInvoice</code>. DMS tạo Invoice và gắn vào DO:</li>
+                  <li>Gửi hook <code>9_PostInvoice</code>. DMS tạo Invoice và gắn vào DO gốc:</li>
                   <li><code>Delivery_Order__c.<wbr>Invoice__c</code></li>
                   <li><code>Delivery_Order__c.<wbr>ERP_Status__c</code> = Invoiced</li>
                 </ul>
@@ -747,7 +747,7 @@
             <td><div class="sw-stack">
               <div class="sw-card cancel" data-node="b6-erp">
                 <div class="sw-card-head"><span class="sw-badge">B6</span></div>
-                <div class="sw-card-ttl">Hủy packing của DO bán xe</div>
+                <div class="sw-card-ttl">Hủy packing slip của DO gốc</div>
                 <ul>
                   <li>Gửi hook <code>8a_CancelDelivered</code> với <code>PackingSlipId</code>.</li>
                 </ul>
@@ -760,7 +760,7 @@
             <td><div class="sw-stack">
               <div class="sw-card erp" data-node="b9">
                 <div class="sw-card-head"><span class="sw-badge">B9</span></div>
-                <div class="sw-card-ttl">Tạo SO Return trên ERP</div>
+                <div class="sw-card-ttl">Tạo SO Return trên ERP từ SO gốc</div>
                 <ul>
                   <li>Gửi hook <code>SO_Return</code> với <code>SalesId_Orig</code> (số SO gốc), mã xe, mã màu, số khung.</li>
                   <li>Gửi được cả khi đại lý chưa nhận xe.</li>
@@ -783,11 +783,11 @@
         <thead>
           <tr>
             <th class="sw-corner"><div class="sw-corner-title">Vai trò / Actor</div><div class="sw-corner-sub">Họ và tên (Role)</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 10</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 10</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing SO Return, sinh DO Return</div></th>
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 11</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO Return</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 12</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">DLR đã nhập kho: có hóa đơn rồi mới Complete phiếu GI</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 13</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đóng SO Return</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 14</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Tạo SO bán bù</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 12</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">DLR đã nhập kho: có hóa đơn rồi mới Complete phiếu GI của DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 13</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Đóng DO Return và SO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 14</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Tạo SO bán bù cho xe của SO Return</div></th>
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 15</span><span class="sw-step-arr">✓</span></div><div class="sw-step-ttl">Gửi SO bán bù sang ERP</div></th>
           </tr>
         </thead>
@@ -815,24 +815,24 @@
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b14">
                 <div class="sw-card-head"><span class="sw-badge">B14</span></div>
-                <div class="sw-card-ttl">Tạo SO bán bù từ PO</div>
+                <div class="sw-card-ttl">Tạo SO bán bù từ PO, cho xe của SO Return</div>
                 <ul>
                   <li>PHẠM HẢI ĐĂNG mở PO, bấm Button <b>"Create Sale Order"</b>.</li>
                   <li>Popup <b>"Create Resale Sales Order"</b> liệt kê xe của SO Return chưa được bán bù [<code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = false].</li>
                   <li>Giá và discount điền sẵn theo SO gốc. Chọn xe, sửa giá nếu cần, bấm Button <b>"Save"</b>.</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ DMS tạo SO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS tạo SO bán bù</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XVu000009qR3nMAE/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0000822 trên Partial">PO PSPO0000822</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b15">
                 <div class="sw-card-head"><span class="sw-badge">B15</span></div>
-                <div class="sw-card-ttl">Mở SO bán bù</div>
+                <div class="sw-card-ttl">Mở SO bán bù (Draft → Open)</div>
                 <ul>
-                  <li>PHẠM HẢI ĐĂNG chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code>, đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                  <li>PHẠM HẢI ĐĂNG mở SO bán bù, chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code>, đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ Gửi sang ERP</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ Gửi SO bán bù sang ERP</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002S9onYAC/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0002825 trên Partial">SO bán bù ARSO0002825</a></div>
               </div>
             </div></td>
@@ -842,7 +842,7 @@
             <td><div class="sw-stack">
               <div class="sw-card decide" data-node="b10-decide">
                 <div class="sw-card-head"><span class="sw-badge">B10.2 – Điều kiện</span></div>
-                <div class="sw-card-ttl">DLR đã nhập kho chưa?</div>
+                <div class="sw-card-ttl">Xét DO gốc: DLR đã nhập kho chưa?</div>
                 <ul>
                   <li>DO gốc = DO cùng xe, thuộc SO gốc.</li>
                   <li>DLR <b>đã</b> nhập kho: DO gốc đã Completion [<code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion]</li>
@@ -852,11 +852,11 @@
               </div>
               <div class="sw-card auto" data-node="b10-dms">
                 <div class="sw-card-head"><span class="sw-badge">B10.1</span></div>
-                <div class="sw-card-ttl">Tạo DO Return</div>
+                <div class="sw-card-ttl">Tạo DO Return, gắn vào dòng hàng của SO Return</div>
                 <ul>
-                  <li>Tạo <code>Delivery_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, gắn SO Return.</li>
-                  <li>Gắn DO vào dòng hàng có cùng số khung.</li>
-                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = -1</li>
+                  <li>Tạo DO Return: <code>Delivery_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, gắn SO Return.</li>
+                  <li>Gắn DO Return vào dòng hàng của SO Return có cùng số khung.</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = -1</li>
                   <li>Delivery Remain về 0: <code>Sales_Order_Item__c.<wbr>BackOrderQuantity__c</code> = 0</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">↑ Xét DLR đã nhập kho chưa</span></div>
@@ -866,13 +866,13 @@
             <td><div class="sw-stack">
               <div class="sw-card cancel" data-node="b11-dms">
                 <div class="sw-card-head"><span class="sw-badge">B11.1 – ERP hủy packing</span></div>
-                <div class="sw-card-ttl">Hủy DO Return, mở lại dòng hàng</div>
+                <div class="sw-card-ttl">Hủy DO Return và phiếu GI, mở lại dòng hàng của SO Return</div>
                 <ul>
-                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li>DO Return: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
                   <li>Phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Cancelled</li>
-                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = 0, gỡ DO khỏi dòng hàng.</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = 0, gỡ DO Return khỏi dòng hàng.</li>
                   <li>Delivery Remain quay về -1.</li>
-                  <li>Giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code></li>
+                  <li>SO Return: giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code></li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 10, tạo DO Return mới</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004mNG9YAM/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261222-3669 trên Partial">DO Return DO-20261222-3669</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Inventory_Transaction__c/a0pWC000008wUNhYAM/view" target="_blank" rel="noopener" draggable="false" title="Mở GI-20261222-00003 trên Partial">GI-20261222-00003</a></div>
@@ -881,21 +881,21 @@
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b12-inv-dms">
                 <div class="sw-card-head"><span class="sw-badge">B12.1b</span></div>
-                <div class="sw-card-ttl">Gắn hóa đơn vào DO Return</div>
+                <div class="sw-card-ttl">Tạo hóa đơn, gắn vào DO Return</div>
                 <ul>
                   <li>Tạo <code>Invoice__c</code>, tìm DO Return theo số SO Return và số khung.</li>
-                  <li><code>Delivery_Order__c.<wbr>Invoice__c</code> = hóa đơn vừa tạo</li>
-                  <li><code>Delivery_Order__c.<wbr>ERP_Status__c</code> = Invoiced</li>
+                  <li>DO Return: <code>Delivery_Order__c.<wbr>Invoice__c</code> = hóa đơn vừa tạo</li>
+                  <li>DO Return: <code>Delivery_Order__c.<wbr>ERP_Status__c</code> = Invoiced</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill ok">↑ Complete được phiếu GI</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004KHIXYA4/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261001-1387 trên Partial">DO Return DO-20261001-1387</a><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Invoice__c/a0rWC00001RnzQZYAZ/view" target="_blank" rel="noopener" draggable="false" title="Mở Invoice INV-ARCN0000194 trên Partial">Invoice INV-ARCN0000194</a></div>
               </div>
               <div class="sw-card auto" data-node="b12-yes">
                 <div class="sw-card-head"><span class="sw-badge">B12.1 – DLR đã nhập kho</span></div>
-                <div class="sw-card-ttl">Có phiếu GI</div>
+                <div class="sw-card-ttl">Tạo phiếu GI, chuyển SO Return sang Delivery</div>
                 <ul>
-                  <li><code>Sales_Order__c.<wbr>Status__c</code> (SO Return) = Delivery</li>
-                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> (DO Return) = Good Issue</li>
+                  <li>SO Return: <code>Sales_Order__c.<wbr>Status__c</code> = Delivery</li>
+                  <li>DO Return: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Good Issue</li>
                   <li>Tạo phiếu GI: <code>Inventory_Transaction__c.<wbr>Status__c</code> = Draft</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">↓ Chờ ERP gửi hóa đơn</span></div>
@@ -905,10 +905,10 @@
             <td><div class="sw-stack">
               <div class="sw-card auto end" data-node="b13-dms">
                 <div class="sw-card-head"><span class="sw-badge">B13.1</span></div>
-                <div class="sw-card-ttl">Đóng SO Return</div>
+                <div class="sw-card-ttl">Đóng DO Return và SO Return, ghi số hóa đơn lên SO Return</div>
                 <ul>
-                  <li>GI Completed: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion và <code>Sales_Order__c.<wbr>Status__c</code> = Completed</li>
-                  <li>Nhận hook <code>Sync_InvoiceSO</code>: ghi <code>Sales_Order__c.<wbr>Invoice_Number__c</code>, <code>Sales_Order__c.<wbr>Status__c</code> vẫn là Completed</li>
+                  <li>Khi phiếu GI Completed:<br>DO Return: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion<br>SO Return: <code>Sales_Order__c.<wbr>Status__c</code> = Completed</li>
+                  <li>Khi nhận hook <code>Sync_InvoiceSO</code>:<br>SO Return: ghi <code>Sales_Order__c.<wbr>Invoice_Number__c</code>, giữ <code>Sales_Order__c.<wbr>Status__c</code> = Completed</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill ok">✓ Xong SO Return</span><span class="sw-pill next">→ Bán bù: Bước 14</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002vWDJYA2/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006381 trên Partial">SO Return ARSO0006381</a></div>
@@ -917,10 +917,10 @@
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b14-dms">
                 <div class="sw-card-head"><span class="sw-badge">B14.1</span></div>
-                <div class="sw-card-ttl">Tạo SO bán bù</div>
+                <div class="sw-card-ttl">Tạo SO bán bù (Draft), đánh dấu dòng hàng của SO Return</div>
                 <ul>
-                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn cùng PO.</li>
-                  <li>Dòng SO Return: <code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = true</li>
+                  <li>Tạo SO bán bù: <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn cùng PO với SO gốc.</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = true</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">→ Sang Bước 15</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002wyAjYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0006410 trên Partial">SO bán bù ARSO0006410</a></div>
@@ -931,9 +931,9 @@
                 <div class="sw-card-head"><span class="sw-badge">B15.1</span></div>
                 <div class="sw-card-ttl">Gửi SO bán bù sang ERP</div>
                 <ul>
-                  <li>Tạo hook <code>CreateSO</code> như SO gốc.</li>
+                  <li>Tạo hook <code>CreateSO</code> cho SO bán bù, giống SO gốc.</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO bán bù</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000003UqU52AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00168689 trên Partial">Hook DH-00168689</a></div>
               </div>
             </div></td>
@@ -955,7 +955,7 @@
             <td><div class="sw-stack">
               <div class="sw-card cancel" data-node="b11-erp">
                 <div class="sw-card-head"><span class="sw-badge">B11</span></div>
-                <div class="sw-card-ttl">Hủy packing của DO Return</div>
+                <div class="sw-card-ttl">Hủy packing slip của DO Return</div>
                 <ul>
                   <li>Gửi hook <code>8a_CancelDelivered</code> với <code>PackingSlipId</code>.</li>
                 </ul>
@@ -966,7 +966,7 @@
             <td><div class="sw-stack">
               <div class="sw-card erp" data-node="b12-inv-erp">
                 <div class="sw-card-head"><span class="sw-badge">B12.1a</span></div>
-                <div class="sw-card-ttl">Post hóa đơn trả hàng</div>
+                <div class="sw-card-ttl">Post hóa đơn trả hàng của SO Return</div>
                 <ul>
                   <li>Gửi hook <code>9_PostInvoice</code> với số SO Return (<code>SalesId</code>), số hóa đơn (<code>JournalId</code>) và số khung.</li>
                 </ul>
@@ -980,7 +980,7 @@
                 <div class="sw-card-ttl">Gửi số hóa đơn của SO Return</div>
                 <ul>
                   <li>Gửi hook <code>Sync_InvoiceSO</code> [<code>SO_Type</code> = SO_Return] với số SO Return (<code>SalesId</code>) và số hóa đơn (<code>InvoiceId</code>).</li>
-                  <li>Gửi sau khi phiếu GI đã Completed. Gửi sớm hơn thì hook báo lỗi vì còn DO chưa hoàn tất.</li>
+                  <li>Gửi sau khi phiếu GI đã Completed. Gửi sớm hơn thì hook báo lỗi vì DO Return chưa hoàn tất.</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">↑ DMS ghi số hóa đơn</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000004BtV72AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00227518 trên Partial">Hook DH-00227518</a></div>
@@ -990,9 +990,9 @@
             <td><div class="sw-stack">
               <div class="sw-card erp end" data-node="b15-erp">
                 <div class="sw-card-head"><span class="sw-badge">B15.2</span></div>
-                <div class="sw-card-ttl">Tạo SO bán bù trên ERP</div>
+                <div class="sw-card-ttl">Tạo SO bán bù trên ERP, trả số SO về DMS</div>
                 <ul>
-                  <li>Trả số SO về DMS.</li>
+                  <li>Ghi số SO ERP lên SO bán bù [<code>Sales_Order__c.<wbr>SalesId__c</code>].</li>
                   <li>Giao xe lần nữa theo Bước 5 đến Bước 8 (mục 1.1).</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill ok">✓ Kết thúc luồng trả xe</span></div>
@@ -1013,11 +1013,11 @@
         <thead>
           <tr>
             <th class="sw-corner"><div class="sw-corner-title">Vai trò / Actor</div><div class="sw-corner-sub">Họ và tên (Role)</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 10</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing DO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 10</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">ERP post packing SO Return, sinh DO Return</div></th>
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 11</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Nhánh: ERP hủy packing DO Return</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 12</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">DLR chưa nhập kho: không có phiếu GI</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 13</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Ghi hóa đơn cho SO Return</div></th>
-            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 14</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Tạo SO bán bù</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 12</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">DLR chưa nhập kho: đóng DO Return và SO Return, không có phiếu GI</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 13</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Ghi số hóa đơn lên SO Return</div></th>
+            <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 14</span><span class="sw-step-arr">→</span></div><div class="sw-step-ttl">Tạo SO bán bù cho xe của SO Return</div></th>
             <th class="sw-step-head"><div class="sw-step-top"><span class="sw-step-num">BƯỚC 15</span><span class="sw-step-arr">✓</span></div><div class="sw-step-ttl">Gửi SO bán bù sang ERP</div></th>
           </tr>
         </thead>
@@ -1032,24 +1032,24 @@
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b14">
                 <div class="sw-card-head"><span class="sw-badge">B14</span></div>
-                <div class="sw-card-ttl">Tạo SO bán bù từ PO</div>
+                <div class="sw-card-ttl">Tạo SO bán bù từ PO, cho xe của SO Return</div>
                 <ul>
                   <li>PHẠM HẢI ĐĂNG mở PO, bấm Button <b>"Create Sale Order"</b>.</li>
                   <li>Popup <b>"Create Resale Sales Order"</b> liệt kê xe của SO Return chưa được bán bù [<code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = false].</li>
                   <li>Giá và discount điền sẵn theo SO gốc. Chọn xe, sửa giá nếu cần, bấm Button <b>"Save"</b>.</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ DMS tạo SO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ DMS tạo SO bán bù</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Purchase_Order__c/a1XWC000006HKQH2A4/view" target="_blank" rel="noopener" draggable="false" title="Mở PO PSPO0001099 trên Partial">PO PSPO0001099</a></div>
               </div>
             </div></td>
             <td><div class="sw-stack">
               <div class="sw-card part" data-node="b15">
                 <div class="sw-card-head"><span class="sw-badge">B15</span></div>
-                <div class="sw-card-ttl">Mở SO bán bù</div>
+                <div class="sw-card-ttl">Mở SO bán bù (Draft → Open)</div>
                 <ul>
-                  <li>PHẠM HẢI ĐĂNG chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code>, đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
+                  <li>PHẠM HẢI ĐĂNG mở SO bán bù, chọn Picklist <code>Sales_Order__c.<wbr>ERP_Default_Dimension__c</code>, đổi <code>Sales_Order__c.<wbr>Status__c</code> = Open</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ Gửi sang ERP</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ Gửi SO bán bù sang ERP</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002S9onYAC/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0002825 trên Partial">SO bán bù ARSO0002825</a></div>
               </div>
             </div></td>
@@ -1059,7 +1059,7 @@
             <td><div class="sw-stack">
               <div class="sw-card decide" data-node="b10-decide">
                 <div class="sw-card-head"><span class="sw-badge">B10.2 – Điều kiện</span></div>
-                <div class="sw-card-ttl">DLR đã nhập kho chưa?</div>
+                <div class="sw-card-ttl">Xét DO gốc: DLR đã nhập kho chưa?</div>
                 <ul>
                   <li>DO gốc = DO cùng xe, thuộc SO gốc.</li>
                   <li>DLR <b>chưa</b> nhập kho: DO gốc chưa Completion [<code>Delivery_Order__c.<wbr>Delivery_Status__c</code> ≠ Completion]</li>
@@ -1069,11 +1069,11 @@
               </div>
               <div class="sw-card auto" data-node="b10-dms">
                 <div class="sw-card-head"><span class="sw-badge">B10.1</span></div>
-                <div class="sw-card-ttl">Tạo DO Return</div>
+                <div class="sw-card-ttl">Tạo DO Return, gắn vào dòng hàng của SO Return</div>
                 <ul>
-                  <li>Tạo <code>Delivery_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, gắn SO Return.</li>
-                  <li>Gắn DO vào dòng hàng có cùng số khung.</li>
-                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = -1</li>
+                  <li>Tạo DO Return: <code>Delivery_Order__c</code> Record Type <code>Return_Order_Vehicle</code>, gắn SO Return.</li>
+                  <li>Gắn DO Return vào dòng hàng của SO Return có cùng số khung.</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = -1</li>
                   <li>Delivery Remain về 0: <code>Sales_Order_Item__c.<wbr>BackOrderQuantity__c</code> = 0</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">↑ Xét DLR đã nhập kho chưa</span></div>
@@ -1083,12 +1083,12 @@
             <td><div class="sw-stack">
               <div class="sw-card cancel" data-node="b11-dms">
                 <div class="sw-card-head"><span class="sw-badge">B11.1 – ERP hủy packing</span></div>
-                <div class="sw-card-ttl">Hủy DO Return, mở lại dòng hàng</div>
+                <div class="sw-card-ttl">Hủy DO Return, mở lại dòng hàng của SO Return</div>
                 <ul>
-                  <li><code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
-                  <li><code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = 0, gỡ DO khỏi dòng hàng.</li>
+                  <li>DO Return: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Delivery_Quantity__c</code> = 0, gỡ DO Return khỏi dòng hàng.</li>
                   <li>Delivery Remain quay về -1.</li>
-                  <li>Giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code></li>
+                  <li>SO Return: giữ nguyên <code>Sales_Order__c.<wbr>Status__c</code></li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill back">↩ ERP post lại packing: Bước 10, tạo DO Return mới</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Delivery_Order__c/a0eWC000004oXRVYA2/view" target="_blank" rel="noopener" draggable="false" title="Mở DO Return DO-20261228-3699 trên Partial">DO Return DO-20261228-3699</a></div>
@@ -1097,7 +1097,7 @@
             <td><div class="sw-stack">
               <div class="sw-card decide" data-node="b12-no">
                 <div class="sw-card-head"><span class="sw-badge">B12.2 – DLR chưa nhập kho</span></div>
-                <div class="sw-card-ttl">Không có phiếu GI</div>
+                <div class="sw-card-ttl">Hủy DO gốc, đóng DO Return và SO Return, không có phiếu GI</div>
                 <ul>
                   <li>DO gốc: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Cancelled</li>
                   <li>DO Return: <code>Delivery_Order__c.<wbr>Delivery_Status__c</code> = Completion</li>
@@ -1112,8 +1112,8 @@
                 <div class="sw-card-head"><span class="sw-badge">B13.1</span></div>
                 <div class="sw-card-ttl">Ghi số hóa đơn lên SO Return</div>
                 <ul>
-                  <li>Ghi <code>Sales_Order__c.<wbr>Invoice_Number__c</code></li>
-                  <li><code>Sales_Order__c.<wbr>Status__c</code> đã Completed từ Bước 12.2</li>
+                  <li>SO Return: ghi <code>Sales_Order__c.<wbr>Invoice_Number__c</code></li>
+                  <li>SO Return: <code>Sales_Order__c.<wbr>Status__c</code> đã Completed từ Bước 12.2</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill ok">✓ Xong SO Return</span><span class="sw-pill next">→ Bán bù: Bước 14</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002xmInYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO Return ARSO0006429 trên Partial">SO Return ARSO0006429</a></div>
@@ -1122,10 +1122,10 @@
             <td><div class="sw-stack">
               <div class="sw-card auto" data-node="b14-dms">
                 <div class="sw-card-head"><span class="sw-badge">B14.1</span></div>
-                <div class="sw-card-ttl">Tạo SO bán bù</div>
+                <div class="sw-card-ttl">Tạo SO bán bù (Draft), đánh dấu dòng hàng của SO Return</div>
                 <ul>
-                  <li>Tạo <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn cùng PO.</li>
-                  <li>Dòng SO Return: <code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = true</li>
+                  <li>Tạo SO bán bù: <code>Sales_Order__c</code> Record Type <code>Sales</code>, <code>Sales_Order__c.<wbr>Status__c</code> = Draft, gắn cùng PO với SO gốc.</li>
+                  <li>Dòng hàng của SO Return: <code>Sales_Order_Item__c.<wbr>Is_Resale_SO_Created__c</code> = true</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill next">→ Sang Bước 15</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/Sales_Order__c/a1eWC000002xmNdYAI/view" target="_blank" rel="noopener" draggable="false" title="Mở SO bán bù ARSO0006430 trên Partial">SO bán bù ARSO0006430</a></div>
@@ -1136,9 +1136,9 @@
                 <div class="sw-card-head"><span class="sw-badge">B15.1</span></div>
                 <div class="sw-card-ttl">Gửi SO bán bù sang ERP</div>
                 <ul>
-                  <li>Tạo hook <code>CreateSO</code> như SO gốc.</li>
+                  <li>Tạo hook <code>CreateSO</code> cho SO bán bù, giống SO gốc.</li>
                 </ul>
-                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO</span></div>
+                <div class="sw-links"><span class="sw-pill next">↓ ERP nhận SO bán bù</span></div>
                 <div class="sw-demo"><a class="sw-btn" href="https://ivcl--partial.sandbox.lightning.force.com/lightning/r/D365FO_Hook__c/a0WWC000003UqU52AK/view" target="_blank" rel="noopener" draggable="false" title="Mở Hook DH-00168689 trên Partial">Hook DH-00168689</a></div>
               </div>
             </div></td>
@@ -1160,7 +1160,7 @@
             <td><div class="sw-stack">
               <div class="sw-card cancel" data-node="b11-erp">
                 <div class="sw-card-head"><span class="sw-badge">B11</span></div>
-                <div class="sw-card-ttl">Hủy packing của DO Return</div>
+                <div class="sw-card-ttl">Hủy packing slip của DO Return</div>
                 <ul>
                   <li>Gửi hook <code>8a_CancelDelivered</code> với <code>PackingSlipId</code>.</li>
                 </ul>
@@ -1172,7 +1172,7 @@
             <td><div class="sw-stack">
               <div class="sw-card erp" data-node="b13-erp">
                 <div class="sw-card-head"><span class="sw-badge">B13</span></div>
-                <div class="sw-card-ttl">Post hóa đơn trả hàng</div>
+                <div class="sw-card-ttl">Post hóa đơn trả hàng của SO Return</div>
                 <ul>
                   <li>Gửi hook <code>Sync_InvoiceSO</code> [<code>SO_Type</code> = SO_Return] với số SO Return (<code>SalesId</code>) và số hóa đơn (<code>InvoiceId</code>).</li>
                   <li>PROD ngày 22/12/2026: cả 2 SO Return xe đều nhận hook này (DH-00323494, DH-00323502), không có <code>9_PostInvoice</code>. DO Return không gắn Invoice.</li>
@@ -1185,9 +1185,9 @@
             <td><div class="sw-stack">
               <div class="sw-card erp end" data-node="b15-erp">
                 <div class="sw-card-head"><span class="sw-badge">B15.2</span></div>
-                <div class="sw-card-ttl">Tạo SO bán bù trên ERP</div>
+                <div class="sw-card-ttl">Tạo SO bán bù trên ERP, trả số SO về DMS</div>
                 <ul>
-                  <li>Trả số SO về DMS.</li>
+                  <li>Ghi số SO ERP lên SO bán bù [<code>Sales_Order__c.<wbr>SalesId__c</code>].</li>
                   <li>Giao xe lần nữa theo Bước 5 đến Bước 8 (mục 1.1).</li>
                 </ul>
                 <div class="sw-links"><span class="sw-pill ok">✓ Kết thúc luồng trả xe</span></div>
